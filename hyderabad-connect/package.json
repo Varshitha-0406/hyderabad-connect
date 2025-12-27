@@ -1,0 +1,28 @@
+{
+  "name": "hyderabad-connect",
+  "version": "1.0.0",
+  "description": "Event and Volunteer Coordination Platform for Hyderabad Campuses",
+  "main": "public/index.html",
+  "scripts": {
+    "dev": "live-server public",
+    "deploy": "firebase deploy",
+    "emulators": "firebase emulators:start",
+    "build": "echo 'No build step required'",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "events",
+    "volunteer",
+    "hyderabad",
+    "campus",
+    "community",
+    "firebase",
+    "google-maps"
+  ],
+  "author": "Hyderabad Connect Team",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}

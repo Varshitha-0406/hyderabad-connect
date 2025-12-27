@@ -1,0 +1,169 @@
+{
+  "events": [
+    {
+      "id": "event1",
+      "title": "Hyderabad Tech Fest 2024",
+      "description": "Annual technology festival featuring workshops, competitions, and guest lectures from industry leaders. Join us for coding challenges, AI workshops, and networking opportunities.",
+      "category": "tech",
+      "subcategory": "Conference",
+      "type": "hybrid",
+      "audience": "public",
+      "date": "2024-03-15T10:00:00",
+      "endDate": "2024-03-17T18:00:00",
+      "location": "JNTU Hyderabad",
+      "college": "JNTU",
+      "venue": {
+        "name": "JNTU Auditorium",
+        "address": "Kukatpally, Hyderabad, Telangana 500085",
+        "coordinates": {
+          "lat": 17.4833,
+          "lng": 78.3333
+        }
+      },
+      "organizer": "JNTU Computer Society",
+      "contactEmail": "techfest@jntuh.ac.in",
+      "contactPhone": "9876543210",
+      "maxParticipants": 500,
+      "participantsCount": 245,
+      "requirements": "Bring laptop and student ID",
+      "tags": ["hackathon", "workshop", "networking", "ai", "ml"],
+      "imageUrl": "images/events/tech-fest.jpg",
+      "status": "upcoming",
+      "createdBy": "org1",
+      "createdAt": "2024-01-15T09:00:00",
+      "updatedAt": "2024-02-20T14:30:00"
+    },
+    {
+      "id": "event2",
+      "title": "Clean Hyderabad Drive - Hussain Sagar",
+      "description": "Join us for a community clean-up drive around Hussain Sagar lake. We'll provide gloves, bags, and refreshments. Let's work together to keep our city clean!",
+      "category": "community",
+      "subcategory": "Clean-up Drive",
+      "type": "physical",
+      "audience": "public",
+      "date": "2024-03-10T07:00:00",
+      "endDate": "2024-03-10T11:00:00",
+      "location": "Hussain Sagar Lake",
+      "college": "Multiple",
+      "venue": {
+        "name": "People's Plaza",
+        "address": "Necklace Road, Hyderabad",
+        "coordinates": {
+          "lat": 17.4162,
+          "lng": 78.4674
+        }
+      },
+      "organizer": "Green Hyderabad NGO",
+      "contactEmail": "info@greenhyd.org",
+      "contactPhone": "9876543211",
+      "maxParticipants": 200,
+      "participantsCount": 150,
+      "requirements": "Wear comfortable clothes and shoes",
+      "tags": ["environment", "cleanup", "community", "volunteer"],
+      "imageUrl": "images/events/cleanup-drive.jpg",
+      "status": "upcoming",
+      "createdBy": "ngo1",
+      "createdAt": "2024-02-01T10:00:00",
+      "updatedAt": "2024-02-25T16:20:00"
+    },
+    {
+      "id": "event3",
+      "title": "OU Cultural Fest - Symphony 2024",
+      "description": "Annual cultural festival of Osmania University featuring music, dance, drama, and art competitions. Open to all college students across Hyderabad.",
+      "category": "cultural",
+      "subcategory": "Music Concert",
+      "type": "physical",
+      "audience": "students",
+      "date": "2024-03-20T18:00:00",
+      "endDate": "2024-03-22T22:00:00",
+      "location": "Osmania University",
+      "college": "Osmania University",
+      "venue": {
+        "name": "Tagore Auditorium",
+        "address": "Osmania University Main Campus, Hyderabad",
+        "coordinates": {
+          "lat": 17.4126,
+          "lng": 78.5278
+        }
+      },
+      "organizer": "OU Student Union",
+      "contactEmail": "cultural@osmania.ac.in",
+      "contactPhone": "9876543212",
+      "maxParticipants": 1000,
+      "participantsCount": 750,
+      "requirements": "College ID mandatory",
+      "tags": ["music", "dance", "drama", "competition", "festival"],
+      "imageUrl": "images/events/cultural-fest.jpg",
+      "status": "upcoming",
+      "createdBy": "org2",
+      "createdAt": "2024-01-20T11:00:00",
+      "updatedAt": "2024-02-28T15:45:00"
+    },
+    {
+      "id": "event4",
+      "title": "AI & ML Workshop for Beginners",
+      "description": "Hands-on workshop covering basics of Artificial Intelligence and Machine Learning. No prior experience required. Perfect for students starting their AI journey.",
+      "category": "workshop",
+      "subcategory": "Technical Workshop",
+      "type": "online",
+      "audience": "students",
+      "date": "2024-03-05T14:00:00",
+      "endDate": "2024-03-05T17:00:00",
+      "location": "Online",
+      "college": "CBIT",
+      "venue": {
+        "name": "Zoom Meeting",
+        "address": "Online",
+        "coordinates": null
+      },
+      "organizer": "CBIT AI Club",
+      "contactEmail": "aiworkshop@cbit.ac.in",
+      "contactPhone": "9876543213",
+      "maxParticipants": 100,
+      "participantsCount": 85,
+      "requirements": "Laptop with Python installed",
+      "tags": ["ai", "ml", "python", "beginner", "workshop"],
+      "imageUrl": "images/events/ai-workshop.jpg",
+      "status": "upcoming",
+      "createdBy": "org3",
+      "createdAt": "2024-02-10T09:00:00",
+      "updatedAt": "2024-02-28T12:30:00"
+    },
+    {
+      "id": "event5",
+      "title": "Hyderabad Marathon 2024",
+      "description": "Annual city marathon supporting education for underprivileged children. Choose from 5K, 10K, or half marathon categories. All proceeds go to charity.",
+      "category": "sports",
+      "subcategory": "Marathon",
+      "type": "physical",
+      "audience": "public",
+      "date": "2024-04-07T06:00:00",
+      "endDate": "2024-04-07T10:00:00",
+      "location": "Necklace Road",
+      "college": "Multiple",
+      "venue": {
+        "name": "People's Plaza Start Point",
+        "address": "Necklace Road, Hyderabad",
+        "coordinates": {
+          "lat": 17.4162,
+          "lng": 78.4674
+        }
+      },
+      "organizer": "Hyderabad Runners Club",
+      "contactEmail": "marathon@hydrunners.org",
+      "contactPhone": "9876543214",
+      "maxParticipants": 5000,
+      "participantsCount": 3200,
+      "requirements": "Medical certificate for half marathon",
+      "tags": ["marathon", "fitness", "charity", "running", "sports"],
+      "imageUrl": "images/events/marathon.jpg",
+      "status": "upcoming",
+      "createdBy": "org4",
+      "createdAt": "2024-01-05T08:00:00",
+      "updatedAt": "2024-02-25T18:15:00"
+    }
+  ],
+  "total": 5,
+  "page": 1,
+  "pageSize": 10
+}

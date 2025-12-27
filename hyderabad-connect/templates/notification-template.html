@@ -1,0 +1,133 @@
+<div class="notification-item {{type}} {{#if unread}}unread{{/if}}" data-notification-id="{{id}}">
+  <div class="notification-icon">
+    <i class="{{icon}}"></i>
+  </div>
+  
+  <div class="notification-content">
+    <div class="notification-title">{{title}}</div>
+    <div class="notification-message">{{message}}</div>
+    <div class="notification-time">{{timeAgo}}</div>
+  </div>
+  
+  <div class="notification-actions">
+    {{#if actionUrl}}
+    <a href="{{actionUrl}}" class="btn-notification-action">
+      <i class="fas fa-external-link-alt"></i>
+    </a>
+    {{/if}}
+    <button class="btn-notification-dismiss" title="Dismiss">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+</div>
+
+<style>
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 16px;
+  background: white;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-left: 4px solid #ddd;
+  transition: all 0.3s ease;
+}
+
+.notification-item.unread {
+  border-left-color: #1a73e8;
+  background: #f8f9fe;
+}
+
+.notification-item.info {
+  border-left-color: #1a73e8;
+}
+
+.notification-item.success {
+  border-left-color: #34a853;
+}
+
+.notification-item.warning {
+  border-left-color: #fbbc05;
+}
+
+.notification-item.error {
+  border-left-color: #ea4335;
+}
+
+.notification-icon {
+  margin-right: 16px;
+  font-size: 20px;
+  color: #666;
+}
+
+.notification-item.info .notification-icon {
+  color: #1a73e8;
+}
+
+.notification-item.success .notification-icon {
+  color: #34a853;
+}
+
+.notification-item.warning .notification-icon {
+  color: #fbbc05;
+}
+
+.notification-item.error .notification-icon {
+  color: #ea4335;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #202124;
+}
+
+.notification-message {
+  color: #5f6368;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.notification-time {
+  font-size: 12px;
+  color: #9aa0a6;
+}
+
+.notification-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: 12px;
+}
+
+.btn-notification-action,
+.btn-notification-dismiss {
+  background: none;
+  border: none;
+  color: #5f6368;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.btn-notification-action:hover {
+  color: #1a73e8;
+  background: #f8f9fe;
+}
+
+.btn-notification-dismiss:hover {
+  color: #ea4335;
+  background: #fef0ef;
+}
+
+.notification-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+</style>

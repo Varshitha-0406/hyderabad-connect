@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <head>
+  <!-- Firebase SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+    import { getStorage } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-storage.js";
+    
+    // YOUR CONFIG HERE
+    const firebaseConfig = {
+      apiKey: "AIzaSyDCPEX3IGIed_EB11GkjR-xxtEoGE0bRec",
+      authDomain: "hyderabad-connect-178ff.firebaseapp.com",
+      projectId: "hyderabad-connect-178ff",
+      storageBucket: "hyderabad-connect-178ff.firebasestorage.app",
+      messagingSenderId: "186030514334",
+      appId: "1:186030514334:web:081871b9f45f0335149b8f"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+    
+    // Make available globally
+    window.firebaseApp = app;
+    window.firebaseAuth = auth;
+    window.firebaseDb = db;
+    window.firebaseStorage = storage;
+  </script>
+</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Details - Hyderabad Connect</title>
+    
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    <script src="../config/firebase-config.js" defer></script>
+    <script src="../config/google-maps-config.js" defer></script>
+    <script src="../config/constants.js" defer></script>
+    
+    <script src="../utils/validators.js" defer></script>
+    <script src="../utils/helpers.js" defer></script>
+    <script src="../utils/formatters.js" defer></script>
+    
+    <script src="js/auth.js" defer></script>
+    <script src="js/events.js" defer></script>
+    <script src="js/app.js" defer></script>
+    
+    <style>
+        .event-detail-page {
+            padding-top: 100px;
+            background: var(--bg-light);
+            min-height: 100vh;
+        }
+        
+        .event-header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-purple) 100%);
+            color: white;
+            padding: var(--space-3xl) 0;
+        }
+        
+        .event-header-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--space-2xl);
+            align-items: start;
+        }
+        
+        .event-title-section h1 {
+            color: white;
+            margin-bottom: var(--space-md);
+        }
+        
+        .event-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-xl);
+            margin: var(--space-lg) 0;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: var(--font-size-sm);
+        }
+        
+        .meta-item i {
+            font-size: var(--font-size-lg);
+        }
+        
+        .event-category {
+            display: inline-block;
+            padding: var(--space-xs) var(--space-md);
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+        }
+        
+        .event-actions-sidebar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .registration-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: var(--space-md);
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+        }
+        
+        .stat-number {
+            display: block;
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+        }
+        
+        .stat-label {
+            font-size: var(--font-size-xs);
+            opacity: 0.9;
+        }
+        
+        .register-btn {
+            width: 100%;
+            margin-bottom: var(--space-md);
+        }
+        
+        .event-detail-content {
+            padding: var(--space-3xl) 0;
+        }
+        
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--space-2xl);
+        }
+        
+        .event-description-section {
+            background: var(--white);
+            padding: var(--space-xl);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .description-content {
+            line-height: 1.8;
+            color: var(--gray-dark);
+        }
+        
+        .event-info-sidebar {
+            background: var(--white);
+            padding: var(--space-xl);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            height: fit-content;
+        }
+        
+        .info-section {
+            margin-bottom: var(--space-xl);
+        }
+        
+        .info-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .info-section h3 {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid var(--gray-light);
+        }
+        
+        .info-list {
+            list-style: none;
+        }
+        
+        .info-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .info-list i {
+            color: var(--primary-blue);
+            margin-top: 2px;
+        }
+        
+        .info-content h4 {
+            margin: 0 0 var(--space-xs);
+            font-size: var(--font-size-base);
+        }
+        
+        .info-content p {
+            margin: 0;
+            color: var(--gray-dark);
+            font-size: var(--font-size-sm);
+        }
+        
+        .organizer-card {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            background: var(--bg-light);
+            border-radius: var(--radius-md);
+        }
+        
+        .organizer-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-full);
+            background: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: var(--font-size-xl);
+        }
+        
+        .organizer-info h4 {
+            margin: 0 0 var(--space-xs);
+        }
+        
+        .organizer-info p {
+            margin: 0;
+            color: var(--gray-dark);
+            font-size: var(--font-size-sm);
+        }
+        
+        .map-section {
+            margin-top: var(--space-3xl);
+        }
+        
+        .map-container-detail {
+            height: 400px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .participants-section {
+            margin-top: var(--space-3xl);
+        }
+        
+        .participants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: var(--space-lg);
+            margin-top: var(--space-xl);
+        }
+        
+        .participant-card {
+            background: var(--white);
+            padding: var(--space-lg);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+        }
+        
+        .participant-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .participant-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-full);
+            background: var(--primary-blue-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-md);
+            color: var(--primary-blue);
+            font-size: var(--font-size-2xl);
+        }
+        
+        .participant-name {
+            font-weight: 500;
+            margin-bottom: var(--space-xs);
+        }
+        
+        .participant-college {
+            color: var(--gray-dark);
+            font-size: var(--font-size-sm);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <div class="loading-spinner"></div>
+        <h2 style="color: white; margin: 0;">Loading Event Details...</h2>
+    </div>
+    
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-hands-helping"></i>
+                    <span>Hyderabad Connect</span>
+                </a>
+            </div>
+            
+            <button class="nav-toggle" id="navToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="nav-menu" id="navMenu">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="events.html" class="nav-link">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Events</span>
+                </a>
+                <a href="volunteer.html" class="nav-link">
+                    <i class="fas fa-handshake"></i>
+                    <span>Volunteer</span>
+                </a>
+                <a href="dashboard.html" class="nav-link" id="dashboardLink" style="display: none;">
+                    <i class="fas fa-user"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="about.html" class="nav-link">
+                    <i class="fas fa-info-circle"></i>
+                    <span>About</span>
+                </a>
+                
+                <div class="nav-auth" id="navAuth">
+                    <button class="btn btn-outline btn-sm" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Login</span>
+                    </button>
+                    <button class="btn btn-primary btn-sm" id="signupBtn">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Sign Up</span>
+                    </button>
+                </div>
+                
+                <div class="nav-user" id="navUser" style="display: none;">
+                    <div class="user-dropdown">
+                        <button class="user-profile">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a href="dashboard.html" class="dropdown-item">
+                                <i class="fas fa-tachometer-alt"></i>
+                                Dashboard
+                            </a>
+                            <a href="dashboard.html?tab=profile" class="dropdown-item">
+                                <i class="fas fa-user-edit"></i>
+                                Profile
+                            </a>
+                            <a href="dashboard.html?tab=events" class="dropdown-item">
+                                <i class="fas fa-calendar-check"></i>
+                                My Events
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <button class="dropdown-item" id="logoutBtn">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="event-detail-page">
+        <!-- Event Header -->
+        <section class="event-header">
+            <div class="container">
+                <div class="event-header-content">
+                    <div class="event-title-section">
+                        <span class="event-category" id="eventCategory">Technology</span>
+                        <h1 id="eventTitle">Hyderabad Tech Fest 2024</h1>
+                        
+                        <div class="event-meta">
+                            <div class="meta-item">
+                                <i class="far fa-calendar"></i>
+                                <span id="eventDate">March 15-17, 2024</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="far fa-clock"></i>
+                                <span id="eventTime">10:00 AM - 6:00 PM</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span id="eventLocation">JNTU Hyderabad, Kukatpally</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-university"></i>
+                                <span id="eventCollege">JNTU Hyderabad</span>
+                            </div>
+                        </div>
+                        
+                        <p id="eventTagline">Annual technology festival featuring workshops, competitions, and guest lectures from industry leaders.</p>
+                    </div>
+                    
+                    <div class="event-actions-sidebar">
+                        <div class="registration-stats">
+                            <div class="stat-box">
+                                <span class="stat-number" id="participantsCount">245</span>
+                                <span class="stat-label">Registered</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-number" id="maxParticipants">500</span>
+                                <span class="stat-label">Capacity</span>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-accent btn-lg register-btn" id="registerBtn">
+                            <i class="fas fa-user-plus"></i>
+                            Register for Event
+                        </button>
+                        
+                        <div class="action-buttons">
+                            <button class="btn btn-outline btn-block" id="addToCalendarBtn" style="color: white; border-color: white;">
+                                <i class="far fa-calendar-plus"></i>
+                                Add to Calendar
+                            </button>
+                            <button class="btn btn-outline btn-block mt-2" id="shareBtn" style="color: white; border-color: white;">
+                                <i class="fas fa-share-alt"></i>
+                                Share Event
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Event Details -->
+        <section class="event-detail-content">
+            <div class="container">
+                <div class="detail-grid">
+                    <!-- Left Column: Description & Details -->
+                    <div class="event-description-section">
+                        <h2>About This Event</h2>
+                        <div class="description-content" id="eventDescription">
+                            <p>Join us for the annual Hyderabad Tech Fest 2024, the largest student-run technology festival in South India. This 3-day extravaganza brings together students, professionals, and tech enthusiasts from across Hyderabad and beyond.</p>
+                            
+                            <h3>What to Expect:</h3>
+                            <ul>
+                                <li><strong>Workshops:</strong> Hands-on sessions on AI/ML, Web Development, IoT, and Cybersecurity</li>
+                                <li><strong>Competitions:</strong> Hackathons, coding challenges, robotics competitions, and more</li>
+                                <li><strong>Guest Lectures:</strong> Industry experts from Google, Microsoft, Amazon, and startups</li>
+                                <li><strong>Networking:</strong> Connect with recruiters, entrepreneurs, and fellow tech enthusiasts</li>
+                                <li><strong>Exhibitions:</strong> Showcase of cutting-edge projects and innovations</li>
+                            </ul>
+                            
+                            <h3>Who Should Attend:</h3>
+                            <p>This event is perfect for students, developers, designers, entrepreneurs, and anyone passionate about technology. Whether you're a beginner or an expert, there's something for everyone!</p>
+                            
+                            <h3>Registration Benefits:</h3>
+                            <ul>
+                                <li>Access to all workshops and sessions</li>
+                                <li>Participation in competitions with exciting prizes</li>
+                                <li>Networking opportunities with industry professionals</li>
+                                <li>Certificate of participation</li>
+                                <li>Free swag and goodies</li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Requirements & Guidelines -->
+                        <div class="info-section mt-4">
+                            <h3><i class="fas fa-clipboard-check"></i> Requirements & Guidelines</h3>
+                            <div class="description-content">
+                                <ul>
+                                    <li>Bring your college ID card for registration</li>
+                                    <li>Laptop is required for workshops and competitions</li>
+                                    <li>Register online before March 10th for early bird discount</li>
+                                    <li>Dress code: Smart casuals</li>
+                                    <li>Parking available at venue (limited spaces)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Column: Info Sidebar -->
+                    <div class="event-info-sidebar">
+                        <!-- Organizer Info -->
+                        <div class="info-section">
+                            <h3><i class="fas fa-user-tie"></i> Organizer</h3>
+                            <div class="organizer-card">
+                                <div class="organizer-avatar">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="organizer-info">
+                                    <h4 id="organizerName">JNTU Computer Society</h4>
+                                    <p id="organizerEmail">techfest@jntuh.ac.in</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Event Details -->
+                        <div class="info-section">
+                            <h3><i class="fas fa-info-circle"></i> Event Details</h3>
+                            <ul class="info-list">
+                                <li>
+                                    <i class="fas fa-tag"></i>
+                                    <div class="info-content">
+                                        <h4>Category</h4>
+                                        <p id="detailCategory">Technology Conference</p>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fas fa-globe"></i>
+                                    <div class="info-content">
+                                        <h4>Event Type</h4>
+                                        <p id="detailType">Physical Event</p>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fas fa-users"></i>
+                                    <div class="info-content">
+                                        <h4>Audience</h4>
+                                        <p id="detailAudience">Students & Professionals</p>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fas fa-rupee-sign"></i>
+                                    <div class="info-content">
+                                        <h4>Registration Fee</h4>
+                                        <p id="detailFee">₹499 (Early Bird), ₹799 (Regular)</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Contact Info -->
+                        <div class="info-section">
+                            <h3><i class="fas fa-address-book"></i> Contact Information</h3>
+                            <ul class="info-list">
+                                <li>
+                                    <i class="fas fa-envelope"></i>
+                                    <div class="info-content">
+                                        <h4>Email</h4>
+                                        <p id="contactEmail">contact@techfest2024.com</p>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fas fa-phone"></i>
+                                    <div class="info-content">
+                                        <h4>Phone</h4>
+                                        <p id="contactPhone">+91 98765 43210</p>
+                                    </div>
+                                </li>
+                                <li>
+                                    <i class="fas fa-link"></i>
+                                    <div class="info-content">
+                                        <h4>Website</h4>
+                                        <p><a href="#" id="eventWebsite">www.techfest2024.com</a></p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Tags -->
+                        <div class="info-section">
+                            <h3><i class="fas fa-tags"></i> Tags</h3>
+                            <div class="tags-container">
+                                <span class="tag">#hackathon</span>
+                                <span class="tag">#workshop</span>
+                                <span class="tag">#networking</span>
+                                <span class="tag">#ai</span>
+                                <span class="tag">#ml</span>
+                                <span class="tag">#technology</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Map Section -->
+                <section class="map-section">
+                    <h2><i class="fas fa-map-marker-alt"></i> Venue Location</h2>
+                    <div class="map-container-detail" id="eventMap">
+                        <!-- Map will be loaded here -->
+                    </div>
+                    <p class="mt-2" id="venueAddress">
+                        <i class="fas fa-map-pin"></i> 
+                        JNTU Hyderabad Main Auditorium, Kukatpally, Hyderabad, Telangana 500085
+                    </p>
+                </section>
+                
+                <!-- Participants Section -->
+                <section class="participants-section">
+                    <h2><i class="fas fa-users"></i> Registered Participants</h2>
+                    <div class="participants-grid" id="participantsList">
+                        <!-- Participants will be loaded here -->
+                        <div class="text-center" style="grid-column: 1/-1;">
+                            <i class="fas fa-spinner fa-spin fa-2x mb-3" style="color: var(--primary-blue);"></i>
+                            <p>Loading participants...</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-hands-helping"></i>
+                        <h3>Hyderabad Connect</h3>
+                    </div>
+                    <p class="footer-description">
+                        Connecting people through meaningful events in Hyderabad.
+                    </p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="events.html">Events</a></li>
+                        <li><a href="volunteer.html">Volunteer</a></li>
+                        <li><a href="create-event.html">Create Event</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Need Help?</h4>
+                    <ul class="footer-links">
+                        <li><a href="contact.html">Contact Support</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Hyderabad Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Modals -->
+    <div id="modalsContainer"></div>
+    
+    <!-- Scripts -->
+    <script>
+        // Hide loading screen
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loadingScreen').style.opacity = '0';
+                setTimeout(function() {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                }, 500);
+                
+                // Load event details
+                loadEventDetails();
+            }, 1000);
+        });
+        
+        // Mobile navigation toggle
+        document.getElementById('navToggle').addEventListener('click', function() {
+            document.getElementById('navMenu').classList.toggle('show');
+        });
+        
+        // Load event details from URL or sample data
+        function loadEventDetails() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const eventId = urlParams.get('id');
+            
+            // For demo purposes, using sample data
+            // In real app, fetch from Firestore using eventId
+            const sampleEvent = {
+                id: eventId || 'techfest2024',
+                title: 'Hyderabad Tech Fest 2024',
+                category: 'Technology',
+                description: `
+                    <p>Join us for the annual Hyderabad Tech Fest 2024, the largest student-run technology festival in South India. This 3-day extravaganza brings together students, professionals, and tech enthusiasts from across Hyderabad and beyond.</p>
+                    
+                    <h3>What to Expect:</h3>
+                    <ul>
+                        <li><strong>Workshops:</strong> Hands-on sessions on AI/ML, Web Development, IoT, and Cybersecurity</li>
+                        <li><strong>Competitions:</strong> Hackathons, coding challenges, robotics competitions, and more</li>
+                        <li><strong>Guest Lectures:</strong> Industry experts from Google, Microsoft, Amazon, and startups</li>
+                        <li><strong>Networking:</strong> Connect with recruiters, entrepreneurs, and fellow tech enthusiasts</li>
+                        <li><strong>Exhibitions:</strong> Showcase of cutting-edge projects and innovations</li>
+                    </ul>
+                    
+                    <h3>Who Should Attend:</h3>
+                    <p>This event is perfect for students, developers, designers, entrepreneurs, and anyone passionate about technology. Whether you're a beginner or an expert, there's something for everyone!</p>
+                    
+                    <h3>Registration Benefits:</h3>
+                    <ul>
+                        <li>Access to all workshops and sessions</li>
+                        <li>Participation in competitions with exciting prizes</li>
+                        <li>Networking opportunities with industry professionals</li>
+                        <li>Certificate of participation</li>
+                        <li>Free swag and goodies</li>
+                    </ul>
+                `,
+                date: 'March 15-17, 2024',
+                time: '10:00 AM - 6:00 PM',
+                location: 'JNTU Hyderabad, Kukatpally',
+                college: 'JNTU Hyderabad',
+                participantsCount: 245,
+                maxParticipants: 500,
+                organizer: 'JNTU Computer Society',
+                organizerEmail: 'techfest@jntuh.ac.in',
+                categoryDetail: 'Technology Conference',
+                type: 'Physical Event',
+                audience: 'Students & Professionals',
+                fee: '₹499 (Early Bird), ₹799 (Regular)',
+                contactEmail: 'contact@techfest2024.com',
+                contactPhone: '+91 98765 43210',
+                website: 'www.techfest2024.com',
+                venueAddress: 'JNTU Hyderabad Main Auditorium, Kukatpally, Hyderabad, Telangana 500085',
+                coordinates: { lat: 17.4833, lng: 78.3333 }
+            };
+            
+            // Update all elements with event data
+            document.getElementById('eventTitle').textContent = sampleEvent.title;
+            document.getElementById('eventCategory').textContent = sampleEvent.category;
+            document.getElementById('eventDate').textContent = sampleEvent.date;
+            document.getElementById('eventTime').textContent = sampleEvent.time;
+            document.getElementById('eventLocation').textContent = sampleEvent.location;
+            document.getElementById('eventCollege').textContent = sampleEvent.college;
+            document.getElementById('eventDescription').innerHTML = sampleEvent.description;
+            document.getElementById('participantsCount').textContent = sampleEvent.participantsCount;
+            document.getElementById('maxParticipants').textContent = sampleEvent.maxParticipants;
+            document.getElementById('organizerName').textContent = sampleEvent.organizer;
+            document.getElementById('organizerEmail').textContent = sampleEvent.organizerEmail;
+            document.getElementById('detailCategory').textContent = sampleEvent.categoryDetail;
+            document.getElementById('detailType').textContent = sampleEvent.type;
+            document.getElementById('detailAudience').textContent = sampleEvent.audience;
+            document.getElementById('detailFee').textContent = sampleEvent.fee;
+            document.getElementById('contactEmail').textContent = sampleEvent.contactEmail;
+            document.getElementById('contactPhone').textContent = sampleEvent.contactPhone;
+            document.getElementById('eventWebsite').textContent = sampleEvent.website;
+            document.getElementById('eventWebsite').href = 'https://' + sampleEvent.website;
+            document.getElementById('venueAddress').innerHTML = `<i class="fas fa-map-pin"></i> ${sampleEvent.venueAddress}`;
+            
+            // Load participants
+            loadParticipants();
+            
+            // Initialize map if coordinates exist
+            if (sampleEvent.coordinates && window.google && window.google.maps) {
+                setTimeout(() => {
+                    initMap(sampleEvent.coordinates);
+                }, 500);
+            }
+            
+            // Setup event listeners
+            setupEventListeners(sampleEvent);
+        }
+        
+        // Initialize Google Map
+        function initMap(coordinates) {
+            const mapElement = document.getElementById('eventMap');
+            if (!mapElement) return;
+            
+            const map = new google.maps.Map(mapElement, {
+                center: coordinates,
+                zoom: 15,
+                mapTypeId: 'roadmap',
+                styles: [
+                    {
+                        featureType: "poi",
+                        elementType: "labels",
+                        stylers: [{ visibility: "off" }]
+                    }
+                ]
+            });
+            
+            new google.maps.Marker({
+                position: coordinates,
+                map: map,
+                title: 'Event Venue',
+                icon: {
+                    url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png'
+                }
+            });
+        }
+        
+        // Load sample participants
+        function loadParticipants() {
+            const participants = [
+                { name: 'Rahul Sharma', college: 'Osmania University' },
+                { name: 'Priya Patel', college: 'JNTU Hyderabad' },
+                { name: 'Amit Kumar', college: 'University of Hyderabad' },
+                { name: 'Sneha Reddy', college: 'CBIT' },
+                { name: 'Vikram Singh', college: 'IIIT Hyderabad' },
+                { name: 'Anjali Gupta', college: 'NIT Warangal' },
+                { name: 'Rajesh Verma', college: 'BITS Pilani' },
+                { name: 'Neha Joshi', college: 'Osmania University' }
+            ];
+            
+            const container = document.getElementById('participantsList');
+            if (!container) return;
+            
+            const participantsHTML = participants.map(participant => `
+                <div class="participant-card">
+                    <div class="participant-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="participant-name">${participant.name}</div>
+                    <div class="participant-college">${participant.college}</div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = participantsHTML;
+        }
+        
+        // Setup event listeners
+        function setupEventListeners(event) {
+            // Register button
+            const registerBtn = document.getElementById('registerBtn');
+            if (registerBtn) {
+                registerBtn.addEventListener('click', function() {
+                    if (window.authManager && window.authManager.currentUser) {
+                        if (window.app && window.app.handleEventRegistration) {
+                            window.app.handleEventRegistration(event.id);
+                        } else {
+                            Helpers.showNotification('Registered successfully for ' + event.title, 'success');
+                            registerBtn.disabled = true;
+                            registerBtn.innerHTML = '<i class="fas fa-check"></i> Registered';
+                            registerBtn.classList.remove('btn-accent');
+                            registerBtn.classList.add('btn-secondary');
+                        }
+                    } else {
+                        window.authManager.showAuthModal('login');
+                    }
+                });
+            }
+            
+            // Add to calendar
+            const calendarBtn = document.getElementById('addToCalendarBtn');
+            if (calendarBtn) {
+                calendarBtn.addEventListener('click', function() {
+                    Helpers.showNotification('Added to your calendar', 'success');
+                });
+            }
+            
+            // Share button
+            const shareBtn = document.getElementById('shareBtn');
+            if (shareBtn) {
+                shareBtn.addEventListener('click', function() {
+                    const shareText = `Join me at ${event.title} on ${event.date} at ${event.location}. Register now!`;
+                    
+                    if (navigator.share) {
+                        navigator.share({
+                            title: event.title,
+                            text: shareText,
+                            url: window.location.href
+                        });
+                    } else {
+                        navigator.clipboard.writeText(shareText + ' ' + window.location.href);
+                        Helpers.showNotification('Event link copied to clipboard!', 'success');
+                    }
+                });
+            }
+        }
+        
+        // Load Google Maps API if not loaded
+        if (!window.google || !window.google.maps) {
+            const script = document.createElement('script');
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${window.googleMapsConfig?.apiKey || 'YOUR_API_KEY'}&callback=initMap&libraries=places`;
+            script.async = true;
+            script.defer = true;
+            document.head.appendChild(script);
+        }
+    </script>
+</body>
+</html>

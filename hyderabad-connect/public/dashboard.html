@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <head>
+  <!-- Firebase SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+    import { getStorage } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-storage.js";
+    
+    // YOUR CONFIG HERE
+    const firebaseConfig = {
+      apiKey: "AIzaSyDCPEX3IGIed_EB11GkjR-xxtEoGE0bRec",
+      authDomain: "hyderabad-connect-178ff.firebaseapp.com",
+      projectId: "hyderabad-connect-178ff",
+      storageBucket: "hyderabad-connect-178ff.firebasestorage.app",
+      messagingSenderId: "186030514334",
+      appId: "1:186030514334:web:081871b9f45f0335149b8f"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+    
+    // Make available globally
+    window.firebaseApp = app;
+    window.firebaseAuth = auth;
+    window.firebaseDb = db;
+    window.firebaseStorage = storage;
+  </script>
+</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Hyderabad Connect</title>
+    
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    <script src="../config/firebase-config.js" defer></script>
+    <script src="../config/google-maps-config.js" defer></script>
+    <script src="../config/constants.js" defer></script>
+    
+    <script src="../utils/validators.js" defer></script>
+    <script src="../utils/helpers.js" defer></script>
+    <script src="../utils/formatters.js" defer></script>
+    
+    <script src="js/auth.js" defer></script>
+    <script src="js/events.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+    <script src="js/app.js" defer></script>
+    
+    <style>
+        .dashboard-page {
+            padding-top: 70px;
+            background: var(--bg-light);
+            min-height: 100vh;
+        }
+        
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-purple) 100%);
+            color: white;
+            padding: var(--space-2xl) 0;
+        }
+        
+        .user-profile-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xl);
+        }
+        
+        .user-avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: var(--radius-full);
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-4xl);
+            color: white;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .user-info h1 {
+            color: white;
+            margin-bottom: var(--space-xs);
+        }
+        
+        .user-role {
+            display: inline-block;
+            padding: var(--space-xs) var(--space-md);
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-sm);
+            margin-bottom: var(--space-md);
+        }
+        
+        .user-stats {
+            display: flex;
+            gap: var(--space-xl);
+            margin-top: var(--space-md);
+        }
+        
+        .user-stat {
+            text-align: center;
+        }
+        
+        .user-stat-value {
+            display: block;
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+            color: white;
+        }
+        
+        .user-stat-label {
+            font-size: var(--font-size-sm);
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .dashboard-content {
+            padding: var(--space-3xl) 0;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: var(--space-2xl);
+        }
+        
+        .dashboard-sidebar {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-md);
+            height: fit-content;
+        }
+        
+        .sidebar-nav {
+            list-style: none;
+        }
+        
+        .sidebar-item {
+            margin-bottom: var(--space-xs);
+        }
+        
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            color: var(--gray-dark);
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+            text-decoration: none;
+        }
+        
+        .sidebar-link:hover {
+            background: var(--bg-light);
+            color: var(--black);
+        }
+        
+        .sidebar-link.active {
+            background: var(--primary-blue-light);
+            color: var(--primary-blue);
+            font-weight: 500;
+        }
+        
+        .sidebar-link i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        .dashboard-main {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .dashboard-section {
+            margin-bottom: var(--space-2xl);
+        }
+        
+        .dashboard-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-xl);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-lg);
+            margin-bottom: var(--space-2xl);
+        }
+        
+        .stat-card {
+            background: var(--bg-light);
+            padding: var(--space-xl);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            transition: all var(--transition-fast);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .stat-card-icon {
+            font-size: var(--font-size-2xl);
+            color: var(--primary-blue);
+            margin-bottom: var(--space-md);
+        }
+        
+        .stat-card-value {
+            display: block;
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+            color: var(--black);
+            margin-bottom: var(--space-xs);
+        }
+        
+        .stat-card-label {
+            font-size: var(--font-size-sm);
+            color: var(--gray-dark);
+        }
+        
+        .events-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+        }
+        
+        .events-table th {
+            background: var(--bg-light);
+            padding: var(--space-md) var(--space-lg);
+            text-align: left;
+            font-weight: 600;
+            color: var(--black);
+            border-bottom: 1px solid var(--gray-light);
+        }
+        
+        .events-table td {
+            padding: var(--space-md) var(--space-lg);
+            border-bottom: 1px solid var(--gray-lighter);
+            color: var(--gray-dark);
+        }
+        
+        .events-table tbody tr:hover {
+            background: var(--bg-light);
+        }
+        
+        .status-badge {
+            padding: var(--space-xs) var(--space-md);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-xs);
+            font-weight: 500;
+        }
+        
+        .status-upcoming {
+            background: var(--primary-blue-light);
+            color: var(--primary-blue);
+        }
+        
+        .status-ongoing {
+            background: var(--accent-yellow-light);
+            color: var(--accent-yellow-dark);
+        }
+        
+        .status-completed {
+            background: var(--gray-lighter);
+            color: var(--gray-dark);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: var(--space-2xl);
+            color: var(--gray);
+        }
+        
+        .empty-state i {
+            font-size: var(--font-size-3xl);
+            margin-bottom: var(--space-md);
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-lg);
+            margin-top: var(--space-xl);
+        }
+        
+        .action-card {
+            background: var(--bg-light);
+            padding: var(--space-xl);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-blue);
+        }
+        
+        .action-card i {
+            font-size: var(--font-size-2xl);
+            color: var(--primary-blue);
+            margin-bottom: var(--space-md);
+        }
+        
+        .recent-activities {
+            list-style: none;
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            border-bottom: 1px solid var(--gray-lighter);
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            background: var(--primary-blue-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+        }
+        
+        .activity-content {
+            flex: 1;
+        }
+        
+        .activity-title {
+            font-weight: 500;
+            margin-bottom: var(--space-xs);
+        }
+        
+        .activity-time {
+            font-size: var(--font-size-sm);
+            color: var(--gray);
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-sidebar {
+                order: 2;
+            }
+            
+            .user-profile-header {
+                flex-direction: column;
+                text-align: center;
+                gap: var(--space-lg);
+            }
+            
+            .user-stats {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <div class="loading-spinner"></div>
+        <h2 style="color: white; margin: 0;">Loading Dashboard...</h2>
+    </div>
+    
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-hands-helping"></i>
+                    <span>Hyderabad Connect</span>
+                </a>
+            </div>
+            
+            <button class="nav-toggle" id="navToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="nav-menu" id="navMenu">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="events.html" class="nav-link">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Events</span>
+                </a>
+                <a href="volunteer.html" class="nav-link">
+                    <i class="fas fa-handshake"></i>
+                    <span>Volunteer</span>
+                </a>
+                <a href="dashboard.html" class="nav-link active">
+                    <i class="fas fa-user"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="about.html" class="nav-link">
+                    <i class="fas fa-info-circle"></i>
+                    <span>About</span>
+                </a>
+                
+                <div class="nav-user" id="navUser" style="display: none;">
+                    <div class="user-dropdown">
+                        <button class="user-profile">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a href="dashboard.html?tab=profile" class="dropdown-item">
+                                <i class="fas fa-user-edit"></i>
+                                Edit Profile
+                            </a>
+                            <a href="dashboard.html?tab=settings" class="dropdown-item">
+                                <i class="fas fa-cog"></i>
+                                Settings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <button class="dropdown-item" id="logoutBtn">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Dashboard Header -->
+    <header class="dashboard-header">
+        <div class="container">
+            <div class="user-profile-header">
+                <div class="user-avatar-large">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                
+                <div class="user-info">
+                    <h1 id="dashboardUserName">Loading...</h1>
+                    <span class="user-role" id="userRole">Student</span>
+                    <p id="userCollege" style="color: rgba(255, 255, 255, 0.9);">Loading college...</p>
+                    
+                    <div class="user-stats">
+                        <div class="user-stat">
+                            <span class="user-stat-value" id="eventsCount">0</span>
+                            <span class="user-stat-label">Events</span>
+                        </div>
+                        <div class="user-stat">
+                            <span class="user-stat-value" id="volunteerHours">0</span>
+                            <span class="user-stat-label">Volunteer Hours</span>
+                        </div>
+                        <div class="user-stat">
+                            <span class="user-stat-value" id="points">0</span>
+                            <span class="user-stat-label">Points</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Dashboard Content -->
+    <main class="dashboard-content">
+        <div class="container">
+            <div class="dashboard-grid">
+                <!-- Sidebar -->
+                <aside class="dashboard-sidebar">
+                    <nav>
+                        <ul class="sidebar-nav">
+                            <li class="sidebar-item">
+                                <a href="#overview" class="sidebar-link active" data-tab="overview">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                    <span>Overview</span>
+                                </a>
+                            </li>
+                            <li class="sidebar-item">
+                                <a href="#my-events" class="sidebar-link" data-tab="my-events">
+                                    <i class="fas fa-calendar-check"></i>
+                                    <span>My Events</span>
+                                </a>
+                            </li>
+                            <li class="sidebar-item">
+                                <a href="#registered-events" class="sidebar-link" data-tab="registered-events">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span>Registered Events</span>
+                                </a>
+                            </li>
+                            <li class="sidebar-item">
+                                <a href="#volunteer" class="sidebar-link" data-tab="volunteer">
+                                    <i class="fas fa-handshake"></i>
+                                    <span>Volunteer Work</span>
+                                </a>
+                            </li>
+                            <li class="sidebar-item">
+                                <a href="#profile" class="sidebar-link" data-tab="profile">
+                                    <i class="fas fa-user-edit"></i>
+                                    <span>Profile Settings</span>
+                                </a>
+                            </li>
+                            <li class="sidebar-item">
+                                <a href="#notifications" class="sidebar-link" data-tab="notifications">
+                                    <i class="fas fa-bell"></i>
+                                    <span>Notifications</span>
+                                    <span class="badge" id="notificationCount" style="margin-left: auto; background: var(--accent-red); color: white; padding: 2px 6px; border-radius: 10px; font-size: 10px;">0</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                    
+                    <div class="sidebar-footer mt-4">
+                        <a href="create-event.html" class="btn btn-primary btn-block">
+                            <i class="fas fa-plus"></i>
+                            Create New Event
+                        </a>
+                    </div>
+                </aside>
+                
+                <!-- Main Content -->
+                <div class="dashboard-main">
+                    <!-- Overview Tab -->
+                    <div class="dashboard-section" id="overview-tab">
+                        <div class="section-header">
+                            <h2>Dashboard Overview</h2>
+                            <span class="font-sm" id="lastUpdated">Last updated: Just now</span>
+                        </div>
+                        
+                        <!-- Stats Grid -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-card-icon">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <span class="stat-card-value" id="totalEventsCount">0</span>
+                                <span class="stat-card-label">Total Events</span>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-card-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <span class="stat-card-value" id="totalParticipants">0</span>
+                                <span class="stat-card-label">Total Participants</span>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-card-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <span class="stat-card-value" id="upcomingEvents">0</span>
+                                <span class="stat-card-label">Upcoming Events</span>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-card-icon">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                                <span class="stat-card-value" id="achievementLevel">Beginner</span>
+                                <span class="stat-card-label">Achievement Level</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Actions -->
+                        <h3 class="mb-3">Quick Actions</h3>
+                        <div class="quick-actions">
+                            <div class="action-card" onclick="window.location.href='create-event.html'">
+                                <i class="fas fa-plus-circle"></i>
+                                <h4>Create Event</h4>
+                                <p class="font-sm">Organize a new event</p>
+                            </div>
+                            
+                            <div class="action-card" onclick="window.location.href='events.html'">
+                                <i class="fas fa-search"></i>
+                                <h4>Browse Events</h4>
+                                <p class="font-sm">Find events to join</p>
+                            </div>
+                            
+                            <div class="action-card" onclick="window.location.href='volunteer.html'">
+                                <i class="fas fa-handshake"></i>
+                                <h4>Volunteer</h4>
+                                <p class="font-sm">Find opportunities</p>
+                            </div>
+                            
+                            <div class="action-card" onclick="showProfileModal()">
+                                <i class="fas fa-user-edit"></i>
+                                <h4>Edit Profile</h4>
+                                <p class="font-sm">Update your details</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Activities -->
+                        <div class="dashboard-section mt-4">
+                            <h3 class="mb-3">Recent Activities</h3>
+                            <ul class="recent-activities" id="recentActivities">
+                                <li class="activity-item">
+                                    <div class="activity-icon">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">Loading activities...</div>
+                                        <div class="activity-time">Just now</div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- My Events Tab -->
+                    <div class="dashboard-section" id="my-events-tab" style="display: none;">
+                        <div class="section-header">
+                            <h2>Events Created by You</h2>
+                            <a href="create-event.html" class="btn btn-primary">
+                                <i class="fas fa-plus"></i>
+                                Create New Event
+                            </a>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table class="events-table" id="myEventsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Event Title</th>
+                                        <th>Date</th>
+                                        <th>Category</th>
+                                        <th>Participants</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="myEventsList">
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4">
+                                            <i class="fas fa-spinner fa-spin"></i>
+                                            <p>Loading your events...</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="empty-state" id="myEventsEmpty" style="display: none;">
+                            <i class="fas fa-calendar-times"></i>
+                            <h3>No Events Created</h3>
+                            <p>You haven't created any events yet. Start by creating your first event!</p>
+                            <a href="create-event.html" class="btn btn-primary mt-3">
+                                <i class="fas fa-plus"></i>
+                                Create Your First Event
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Registered Events Tab -->
+                    <div class="dashboard-section" id="registered-events-tab" style="display: none;">
+                        <div class="section-header">
+                            <h2>Events You Registered For</h2>
+                            <a href="events.html" class="btn btn-outline">
+                                <i class="fas fa-search"></i>
+                                Browse More Events
+                            </a>
+                        </div>
+                        
+                        <div class="events-grid" id="registeredEventsList">
+                            <div class="text-center" style="grid-column: 1/-1;">
+                                <i class="fas fa-spinner fa-spin fa-2x mb-3" style="color: var(--primary-blue);"></i>
+                                <p>Loading registered events...</p>
+                            </div>
+                        </div>
+                        
+                        <div class="empty-state" id="registeredEventsEmpty" style="display: none;">
+                            <i class="fas fa-calendar-alt"></i>
+                            <h3>No Registered Events</h3>
+                            <p>You haven't registered for any events yet. Browse events to find ones you'd like to join!</p>
+                            <a href="events.html" class="btn btn-primary mt-3">
+                                <i class="fas fa-search"></i>
+                                Browse Events
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Volunteer Tab -->
+                    <div class="dashboard-section" id="volunteer-tab" style="display: none;">
+                        <div class="section-header">
+                            <h2>Your Volunteer Work</h2>
+                            <a href="volunteer.html" class="btn btn-primary">
+                                <i class="fas fa-handshake"></i>
+                                Find Opportunities
+                            </a>
+                        </div>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-card-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <span class="stat-card-value" id="totalVolunteerHours">0</span>
+                                <span class="stat-card-label">Total Hours</span>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-card-icon">
+                                    <i class="fas fa-tasks"></i>
+                                </div>
+                                <span class="stat-card-value" id="completedProjects">0</span>
+                                <span class="stat-card-label">Completed Projects</span>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-card-icon">
+                                    <i class="fas fa-award"></i>
+                                </div>
+                                <span class="stat-card-value" id="volunteerLevel">New</span>
+                                <span class="stat-card-label">Volunteer Level</span>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-card-icon">
+                                    <i class="fas fa-calendar"></i>
+                                </div>
+                                <span class="stat-card-value" id="upcomingVolunteer">0</span>
+                                <span class="stat-card-label">Upcoming Shifts</span>
+                            </div>
+                        </div>
+                        
+                        <h3 class="mt-4 mb-3">Volunteer History</h3>
+                        <div class="table-container">
+                            <table class="events-table">
+                                <thead>
+                                    <tr>
+                                        <th>Opportunity</th>
+                                        <th>Organization</th>
+                                        <th>Date</th>
+                                        <th>Hours</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="volunteerHistory">
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4">
+                                            <i class="fas fa-spinner fa-spin"></i>
+                                            <p>Loading volunteer history...</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Profile Tab -->
+                    <div class="dashboard-section" id="profile-tab" style="display: none;">
+                        <div class="section-header">
+                            <h2>Profile Settings</h2>
+                            <button class="btn btn-outline" onclick="showProfileModal()">
+                                <i class="fas fa-edit"></i>
+                                Edit Profile
+                            </button>
+                        </div>
+                        
+                        <div class="profile-info-grid">
+                            <div class="form-container">
+                                <div class="profile-display">
+                                    <div class="user-avatar-large" style="width: 100px; height: 100px; margin: 0 auto 20px;">
+                                        <i class="fas fa-user-circle"></i>
+                                    </div>
+                                    
+                                    <div class="profile-details">
+                                        <div class="detail-row">
+                                            <span class="detail-label">Full Name:</span>
+                                            <span class="detail-value" id="profileName">Loading...</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Email:</span>
+                                            <span class="detail-value" id="profileEmail">Loading...</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">College:</span>
+                                            <span class="detail-value" id="profileCollege">Loading...</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Phone:</span>
+                                            <span class="detail-value" id="profilePhone">Loading...</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Member Since:</span>
+                                            <span class="detail-value" id="memberSince">Loading...</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="profile-stats mt-4">
+                                        <h4>Account Statistics</h4>
+                                        <div class="stats-mini">
+                                            <div class="stat-mini">
+                                                <span class="stat-mini-value" id="profileEvents">0</span>
+                                                <span class="stat-mini-label">Events</span>
+                                            </div>
+                                            <div class="stat-mini">
+                                                <span class="stat-mini-value" id="profileHours">0</span>
+                                                <span class="stat-mini-label">Volunteer Hours</span>
+                                            </div>
+                                            <div class="stat-mini">
+                                                <span class="stat-mini-value" id="profileConnections">0</span>
+                                                <span class="stat-mini-label">Connections</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-container">
+                                <h3>Notification Preferences</h3>
+                                <div class="preferences-list">
+                                    <div class="preference-item">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="prefEventReminders" checked>
+                                            <span>Event reminders</span>
+                                        </label>
+                                    </div>
+                                    <div class="preference-item">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="prefEventUpdates" checked>
+                                            <span>Event updates</span>
+                                        </label>
+                                    </div>
+                                    <div class="preference-item">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="prefVolunteerOpportunities" checked>
+                                            <span>Volunteer opportunities</span>
+                                        </label>
+                                    </div>
+                                    <div class="preference-item">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="prefWeeklyDigest" checked>
+                                            <span>Weekly digest</span>
+                                        </label>
+                                    </div>
+                                    <div class="preference-item">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="prefPromotional" checked>
+                                            <span>Promotional emails</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary btn-block mt-3" onclick="savePreferences()">
+                                    Save Preferences
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Notifications Tab -->
+                    <div class="dashboard-section" id="notifications-tab" style="display: none;">
+                        <div class="section-header">
+                            <h2>Notifications</h2>
+                            <button class="btn btn-outline" onclick="markAllAsRead()">
+                                <i class="fas fa-check-double"></i>
+                                Mark All as Read
+                            </button>
+                        </div>
+                        
+                        <div class="notifications-list" id="notificationsList">
+                            <div class="notification-item">
+                                <div class="notification-icon">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <div class="notification-title">Loading notifications...</div>
+                                    <div class="notification-message">Please wait while we load your notifications</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="empty-state" id="notificationsEmpty" style="display: none;">
+                            <i class="fas fa-bell-slash"></i>
+                            <h3>No Notifications</h3>
+                            <p>You don't have any notifications at the moment.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-hands-helping"></i>
+                        <h3>Hyderabad Connect</h3>
+                    </div>
+                    <p class="footer-description">
+                        Your personal dashboard for managing events and volunteer work.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Hyderabad Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Modals -->
+    <div id="modalsContainer"></div>
+    
+    <!-- Scripts -->
+    <script>
+        // Hide loading screen
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loadingScreen').style.opacity = '0';
+                setTimeout(function() {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                }, 500);
+                
+                // Load dashboard data
+                loadDashboardData();
+            }, 1000);
+        });
+        
+        // Mobile navigation toggle
+        document.getElementById('navToggle').addEventListener('click', function() {
+            document.getElementById('navMenu').classList.toggle('show');
+        });
+        
+        // Tab switching
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all links
+                document.querySelectorAll('.sidebar-link').forEach(l => {
+                    l.classList.remove('active');
+                });
+                
+                // Add active class to clicked link
+                this.classList.add('active');
+                
+                // Get tab id
+                const tabId = this.dataset.tab + '-tab';
+                
+                // Hide all tabs
+                document.querySelectorAll('[id$="-tab"]').forEach(tab => {
+                    tab.style.display = 'none';
+                });
+                
+                // Show selected tab
+                const selectedTab = document.getElementById(tabId);
+                if (selectedTab) {
+                    selectedTab.style.display = 'block';
+                }
+                
+                // Load tab-specific data
+                loadTabData(this.dataset.tab);
+            });
+        });
+        
+        // Load dashboard data
+        function loadDashboardData() {
+            // Check if user is logged in
+            if (!window.authManager || !window.authManager.currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Update user info
+            updateUserInfo();
+            
+            // Load overview data
+            loadOverviewData();
+            
+            // Check URL for tab parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const tab = urlParams.get('tab');
+            if (tab) {
+                const tabLink = document.querySelector(`[data-tab="${tab}"]`);
+                if (tabLink) {
+                    tabLink.click();
+                }
+            }
+        }
+        
+        // Update user information
+        async function updateUserInfo() {
+            try {
+                const user = window.authManager.currentUser;
+                const userData = await window.authManager.getCurrentUserData();
+                
+                if (user && userData) {
+                    // Update header
+                    document.getElementById('dashboardUserName').textContent = userData.name || user.email.split('@')[0];
+                    document.getElementById('userRole').textContent = userData.role || 'Student';
+                    document.getElementById('userCollege').textContent = userData.college || 'Not specified';
+                    
+                    // Update stats
+                    document.getElementById('eventsCount').textContent = userData.createdEvents?.length || 0;
+                    document.getElementById('volunteerHours').textContent = userData.volunteerHours || 0;
+                    document.getElementById('points').textContent = Math.floor((userData.volunteerHours || 0) * 10);
+                    
+                    // Update profile tab
+                    document.getElementById('profileName').textContent = userData.name || 'Not set';
+                    document.getElementById('profileEmail').textContent = user.email;
+                    document.getElementById('profileCollege').textContent = userData.college || 'Not set';
+                    document.getElementById('profilePhone').textContent = userData.phone || 'Not set';
+                    document.getElementById('memberSince').textContent = userData.createdAt ? 
+                        new Date(userData.createdAt.seconds * 1000).toLocaleDateString() : 'Recently';
+                    
+                    // Update preferences
+                    if (userData.notifications) {
+                        document.getElementById('prefEventReminders').checked = userData.notifications.reminders || true;
+                        document.getElementById('prefEventUpdates').checked = userData.notifications.eventUpdates || true;
+                        document.getElementById('prefVolunteerOpportunities').checked = userData.notifications.volunteerOpportunities || true;
+                        document.getElementById('prefWeeklyDigest').checked = userData.notifications.weeklyDigest || true;
+                        document.getElementById('prefPromotional').checked = userData.notifications.promotional || true;
+                    }
+                }
+            } catch (error) {
+                console.error('Error updating user info:', error);
+            }
+        }
+        
+        // Load overview data
+        async function loadOverviewData() {
+            try {
+                // Update last updated time
+                document.getElementById('lastUpdated').textContent = 'Last updated: ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                // Load stats
+                const stats = {
+                    totalEvents: 5,
+                    totalParticipants: 245,
+                    upcomingEvents: 3,
+                    achievementLevel: 'Beginner'
+                };
+                
+                document.getElementById('totalEventsCount').textContent = stats.totalEvents;
+                document.getElementById('totalParticipants').textContent = stats.totalParticipants;
+                document.getElementById('upcomingEvents').textContent = stats.upcomingEvents;
+                document.getElementById('achievementLevel').textContent = stats.achievementLevel;
+                
+                // Load recent activities
+                loadRecentActivities();
+                
+                // Load notifications count
+                updateNotificationCount();
+                
+            } catch (error) {
+                console.error('Error loading overview data:', error);
+            }
+        }
+        
+        // Load tab-specific data
+        function loadTabData(tab) {
+            switch(tab) {
+                case 'my-events':
+                    loadMyEvents();
+                    break;
+                case 'registered-events':
+                    loadRegisteredEvents();
+                    break;
+                case 'volunteer':
+                    loadVolunteerData();
+                    break;
+                case 'notifications':
+                    loadNotifications();
+                    break;
+                case 'profile':
+                    // Already loaded in updateUserInfo
+                    break;
+            }
+        }
+        
+        // Load recent activities
+        function loadRecentActivities() {
+            const activities = [
+                {
+                    icon: 'fas fa-calendar-check',
+                    title: 'Registered for Hyderabad Tech Fest',
+                    time: '2 hours ago'
+                },
+                {
+                    icon: 'fas fa-handshake',
+                    title: 'Applied for volunteer opportunity',
+                    time: '1 day ago'
+                },
+                {
+                    icon: 'fas fa-user-plus',
+                    title: 'Profile updated successfully',
+                    time: '2 days ago'
+                },
+                {
+                    icon: 'fas fa-award',
+                    title: 'Earned Volunteer Badge',
+                    time: '3 days ago'
+                }
+            ];
+            
+            const container = document.getElementById('recentActivities');
+            if (!container) return;
+            
+            const activitiesHTML = activities.map(activity => `
+                <li class="activity-item">
+                    <div class="activity-icon">
+                        <i class="${activity.icon}"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">${activity.title}</div>
+                        <div class="activity-time">${activity.time}</div>
+                    </div>
+                </li>
+            `).join('');
+            
+            container.innerHTML = activitiesHTML;
+        }
+        
+        // Load my events
+        function loadMyEvents() {
+            const events = [
+                {
+                    title: 'Campus Cleanup Drive',
+                    date: 'Mar 10, 2024',
+                    category: 'Community',
+                    participants: 45,
+                    status: 'upcoming'
+                },
+                {
+                    title: 'Python Workshop for Beginners',
+                    date: 'Feb 28, 2024',
+                    category: 'Technology',
+                    participants: 120,
+                    status: 'completed'
+                }
+            ];
+            
+            const container = document.getElementById('myEventsList');
+            const emptyState = document.getElementById('myEventsEmpty');
+            
+            if (!container) return;
+            
+            if (events.length === 0) {
+                container.closest('.table-container').style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            container.closest('.table-container').style.display = 'block';
+            
+            const eventsHTML = events.map(event => `
+                <tr>
+                    <td>
+                        <strong>${event.title}</strong>
+                    </td>
+                    <td>${event.date}</td>
+                    <td>${event.category}</td>
+                    <td>${event.participants}</td>
+                    <td>
+                        <span class="status-badge status-${event.status}">
+                            ${event.status.charAt(0).toUpperCase() + event.status.slice(1)}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline ml-1">
+                            <i class="fas fa-chart-bar"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            container.innerHTML = eventsHTML;
+        }
+        
+        // Load registered events
+        function loadRegisteredEvents() {
+            const events = [
+                {
+                    title: 'Hyderabad Tech Fest 2024',
+                    date: 'Mar 15-17, 2024',
+                    category: 'Technology',
+                    location: 'JNTU Hyderabad',
+                    status: 'upcoming'
+                },
+                {
+                    title: 'Cultural Night - OU Fest',
+                    date: 'Mar 20, 2024',
+                    category: 'Cultural',
+                    location: 'Osmania University',
+                    status: 'upcoming'
+                }
+            ];
+            
+            const container = document.getElementById('registeredEventsList');
+            const emptyState = document.getElementById('registeredEventsEmpty');
+            
+            if (!container) return;
+            
+            if (events.length === 0) {
+                container.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            container.style.display = 'grid';
+            
+            const eventsHTML = events.map(event => `
+                <div class="event-card">
+                    <div class="event-image">
+                        <div class="event-image-placeholder" style="background: var(--primary-blue);">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <span class="event-category-badge" style="background: var(--primary-blue);">
+                            ${event.category}
+                        </span>
+                    </div>
+                    
+                    <div class="event-content">
+                        <div class="event-date-time">
+                            <i class="far fa-calendar"></i>
+                            <span>${event.date}</span>
+                        </div>
+                        
+                        <h3 class="event-title">${event.title}</h3>
+                        
+                        <div class="event-details">
+                            <p>
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>${event.location}</span>
+                            </p>
+                        </div>
+                        
+                        <div class="event-actions">
+                            <a href="event-detail.html?id=sample" class="btn btn-primary">
+                                <i class="fas fa-info-circle"></i>
+                                View Details
+                            </a>
+                            <button class="btn btn-outline">
+                                <i class="fas fa-calendar-times"></i>
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = eventsHTML;
+        }
+        
+        // Load volunteer data
+        function loadVolunteerData() {
+            // Update stats
+            document.getElementById('totalVolunteerHours').textContent = '12';
+            document.getElementById('completedProjects').textContent = '3';
+            document.getElementById('volunteerLevel').textContent = 'Intermediate';
+            document.getElementById('upcomingVolunteer').textContent = '2';
+            
+            // Load history
+            const history = [
+                {
+                    opportunity: 'Lake Cleanup Drive',
+                    organization: 'Green Hyderabad',
+                    date: 'Mar 3, 2024',
+                    hours: '3',
+                    status: 'completed'
+                },
+                {
+                    opportunity: 'Teaching Assistant',
+                    organization: 'Education Foundation',
+                    date: 'Feb 25, 2024',
+                    hours: '6',
+                    status: 'completed'
+                }
+            ];
+            
+            const container = document.getElementById('volunteerHistory');
+            if (!container) return;
+            
+            const historyHTML = history.map(item => `
+                <tr>
+                    <td>${item.opportunity}</td>
+                    <td>${item.organization}</td>
+                    <td>${item.date}</td>
+                    <td>${item.hours} hours</td>
+                    <td>
+                        <span class="status-badge status-completed">
+                            Completed
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+            
+            container.innerHTML = historyHTML;
+        }
+        
+        // Load notifications
+        function loadNotifications() {
+            const notifications = [
+                {
+                    icon: 'fas fa-calendar-alt',
+                    title: 'Event Reminder',
+                    message: 'Hyderabad Tech Fest starts in 2 days',
+                    time: '2 hours ago',
+                    unread: true
+                },
+                {
+                    icon: 'fas fa-handshake',
+                    title: 'Volunteer Application',
+                    message: 'Your application was approved',
+                    time: '1 day ago',
+                    unread: true
+                },
+                {
+                    icon: 'fas fa-users',
+                    title: 'New Participant',
+                    message: '5 new participants joined your event',
+                    time: '2 days ago',
+                    unread: false
+                }
+            ];
+            
+            const container = document.getElementById('notificationsList');
+            const emptyState = document.getElementById('notificationsEmpty');
+            
+            if (!container) return;
+            
+            if (notifications.length === 0) {
+                container.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            container.style.display = 'block';
+            
+            const notificationsHTML = notifications.map(notif => `
+                <div class="activity-item ${notif.unread ? 'unread' : ''}">
+                    <div class="activity-icon">
+                        <i class="${notif.icon}"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">${notif.title}</div>
+                        <div class="activity-message" style="color: var(--gray-dark); font-size: 14px;">${notif.message}</div>
+                        <div class="activity-time">${notif.time}</div>
+                    </div>
+                    ${notif.unread ? 
+                        '<button class="btn btn-sm btn-outline" onclick="markAsRead(this)">Mark as read</button>' : 
+                        ''
+                    }
+                </div>
+            `).join('');
+            
+            container.innerHTML = notificationsHTML;
+            
+            // Update notification count
+            updateNotificationCount();
+        }
+        
+        // Update notification count
+        function updateNotificationCount() {
+            const count = 2; // Hardcoded for demo
+            const badge = document.getElementById('notificationCount');
+            if (badge) {
+                badge.textContent = count;
+                badge.style.display = count > 0 ? 'inline-block' : 'none';
+            }
+        }
+        
+        // Mark notification as read
+        function markAsRead(button) {
+            const item = button.closest('.activity-item');
+            item.classList.remove('unread');
+            button.remove();
+            
+            // Update count
+            updateNotificationCount();
+        }
+        
+        // Mark all as read
+        function markAllAsRead() {
+            document.querySelectorAll('.activity-item.unread').forEach(item => {
+                item.classList.remove('unread');
+                const button = item.querySelector('button');
+                if (button) button.remove();
+            });
+            
+            // Update count
+            updateNotificationCount();
+            Helpers.showNotification('All notifications marked as read', 'success');
+        }
+        
+        // Show profile modal
+        function showProfileModal() {
+            if (window.authManager) {
+                window.authManager.showProfileModal();
+            }
+        }
+        
+        // Save preferences
+        function savePreferences() {
+            const preferences = {
+                eventReminders: document.getElementById('prefEventReminders').checked,
+                eventUpdates: document.getElementById('prefEventUpdates').checked,
+                volunteerOpportunities: document.getElementById('prefVolunteerOpportunities').checked,
+                weeklyDigest: document.getElementById('prefWeeklyDigest').checked,
+                promotional: document.getElementById('prefPromotional').checked
+            };
+            
+            // Save to user profile
+            if (window.authManager && window.authManager.currentUser) {
+                window.authManager.updateProfile(window.authManager.currentUser.uid, {
+                    notifications: preferences
+                });
+            }
+            
+            Helpers.showNotification('Preferences saved successfully', 'success');
+        }
+        
+        // Check auth state on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!window.authManager || !window.authManager.currentUser) {
+                // Redirect to login if not authenticated
+                setTimeout(() => {
+                    window.location.href = 'index.html?auth=login';
+                }, 500);
+            }
+        });
+    </script>
+</body>
+</html>

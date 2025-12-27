@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyderabad Connect - Event Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --primary: #2A5CAA;
+            --secondary: #FF6B35;
+            --accent: #00A896;
+            --light: #F8F9FA;
+            --dark: #212529;
+            --success: #28A745;
+            --warning: #FFC107;
+            --danger: #DC3545;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background: linear-gradient(90deg, var(--primary) 0%, #1a4180 100%);
+            color: white;
+            padding: 1.5rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            background: var(--secondary);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+        
+        .logo-text h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            line-height: 1.2;
+        }
+        
+        .logo-text p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .nav-links .active {
+            background: var(--secondary);
+            font-weight: 600;
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 10px 22px;
+            border-radius: 30px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(255, 107, 53, 0.3);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-outline:hover {
+            border-color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .btn-accent {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-accent:hover {
+            background: #009080;
+        }
+        
+        /* Hero Section */
+        .hero {
+            padding: 4rem 0 3rem;
+            text-align: center;
+            background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7)), url('https://images.unsplash.com/photo-1523580494863-6f3031224c94?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80');
+            background-size: cover;
+            background-position: center;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 3rem;
+        }
+        
+        .hero h2 {
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            color: #555;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            min-width: 180px;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+        
+        /* Events Section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .filter-options {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 8px 18px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .event-card {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .event-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .event-header {
+            padding: 1.2rem 1.5rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        
+        .event-category {
+            background: var(--secondary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .event-date {
+            text-align: center;
+        }
+        
+        .event-day {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }
+        
+        .event-month {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .event-body {
+            padding: 1.2rem 1.5rem;
+            flex-grow: 1;
+        }
+        
+        .event-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            color: var(--dark);
+        }
+        
+        .event-description {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 1.2rem;
+            line-height: 1.5;
+        }
+        
+        .event-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 1.2rem;
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        .event-meta i {
+            color: var(--primary);
+            width: 20px;
+        }
+        
+        .event-footer {
+            padding: 1rem 1.5rem;
+            background: #f9f9f9;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .event-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-small {
+            padding: 6px 15px;
+            font-size: 0.85rem;
+            border-radius: 20px;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .participants {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #666;
+            font-size: 0.85rem;
+        }
+        
+        /* Map Section */
+        .map-container {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            height: 400px;
+        }
+        
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        
+        .sidebar-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .sidebar-title {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .calendar-widget {
+            text-align: center;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-bottom: 1rem;
+        }
+        
+        .calendar-day {
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: 500;
+        }
+        
+        .calendar-day.event-day {
+            background: var(--accent);
+            color: white;
+            cursor: pointer;
+        }
+        
+        .upcoming-events {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .upcoming-event {
+            display: flex;
+            gap: 12px;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .upcoming-event:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        
+        .upcoming-date {
+            background: #f0f7ff;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            min-width: 60px;
+        }
+        
+        .upcoming-day {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .upcoming-month {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .upcoming-details h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+        
+        .upcoming-details p {
+            font-size: 0.85rem;
+            color: #777;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: var(--radius);
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+        
+        .modal-header h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        
+        .modal-body {
+            padding: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(42, 92, 170, 0.2);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        /* Page Content Sections (for new pages) */
+        .page-content {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        .page-content.active {
+            display: block;
+        }
+        
+        /* Volunteers Page */
+        .volunteers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .volunteer-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+        }
+        
+        .volunteer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .volunteer-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .volunteer-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+        
+        .skill-tag {
+            background: #f0f7ff;
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        /* Campuses Page */
+        .campuses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .campus-card {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        
+        .campus-header {
+            background: linear-gradient(90deg, var(--primary), #3a7bd5);
+            color: white;
+            padding: 1.5rem;
+        }
+        
+        .campus-stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .campus-stat {
+            text-align: center;
+        }
+        
+        .campus-stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .campus-stat-label {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .campus-body {
+            padding: 1.5rem;
+        }
+        
+        /* About Page */
+        .about-content {
+            background: white;
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            margin-top: 2rem;
+        }
+        
+        .about-section {
+            margin-bottom: 2.5rem;
+        }
+        
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .team-member {
+            text-align: center;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: var(--radius);
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 0 2rem;
+            margin-top: 3rem;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .footer-column h4 {
+            font-size: 1.2rem;
+            margin-bottom: 1.2rem;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-column ul li a {
+            color: #bbb;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .footer-column ul li a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #444;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero h2 {
+                font-size: 2.2rem;
+            }
+            
+            .stats {
+                gap: 1.5rem;
+            }
+            
+            .stat-item {
+                min-width: 140px;
+                padding: 1rem 1.5rem;
+            }
+            
+            .events-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .campuses-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero {
+                padding: 3rem 0 2rem;
+            }
+            
+            .hero h2 {
+                font-size: 1.8rem;
+            }
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-hands-helping"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Hyderabad Connect</h1>
+                    <p>Uniting Events & Volunteers Across Campuses</p>
+                </div>
+            </div>
+            
+            <nav class="nav-links">
+                <a href="#" class="nav-link active" data-page="events"><i class="fas fa-calendar-alt"></i> Events</a>
+                <a href="#" class="nav-link" data-page="map"><i class="fas fa-map-marked-alt"></i> Map</a>
+                <a href="#" class="nav-link" data-page="volunteers"><i class="fas fa-users"></i> Volunteers</a>
+                <a href="#" class="nav-link" data-page="campuses"><i class="fas fa-university"></i> Campuses</a>
+                <a href="#" class="nav-link" data-page="about"><i class="fas fa-info-circle"></i> About</a>
+            </nav>
+            
+            <div class="user-actions">
+                <button class="btn btn-outline" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <button class="btn btn-primary" id="createEventBtn">
+                    <i class="fas fa-plus-circle"></i> Create Event
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Events Page (Default) -->
+    <div class="page-content active" id="events-page">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <h2>Discover & Register for Hyderabad  Events</h2>
+                <p>Join cultural festivals, tech workshops, community service, and more across Hyderabad campuses. Connect with students and communities for meaningful engagement.</p>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalEvents">24</div>
+                        <div class="stat-label">Upcoming Events</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalVolunteers">1,250</div>
+                        <div class="stat-label">Active Volunteers</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="campusesCount">12</div>
+                        <div class="stat-label">Participating Campuses</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="participationRate">87%</div>
+                        <div class="stat-label">Participation Rate</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <div class="container main-content">
+            <!-- Left Column: Events & Map -->
+            <div class="left-column">
+                <!-- Filter Section -->
+                <div class="section-header">
+                    <h2 class="section-title">Upcoming Events</h2>
+                    <div class="filter-options">
+                        <button class="filter-btn active" data-filter="all">All Events</button>
+                        <button class="filter-btn" data-filter="cultural">Cultural</button>
+                        <button class="filter-btn" data-filter="tech">Tech</button>
+                        <button class="filter-btn" data-filter="community">Community Service</button>
+                        <button class="filter-btn" data-filter="sports">Sports</button>
+                        <button class="filter-btn" data-filter="workshop">Workshops</button>
+                    </div>
+                </div>
+                
+                <!-- Events Grid -->
+                <div class="events-grid" id="eventsContainer">
+                    <!-- Events will be dynamically inserted here -->
+                </div>
+                
+                <!-- Map Section -->
+                <div class="section-header">
+                    <h2 class="section-title">Event Locations Across Hyderabad</h2>
+                </div>
+                <div class="map-container">
+                    <div id="map"></div>
+                </div>
+            </div>
+            
+            <!-- Right Column: Sidebar -->
+            <div class="sidebar">
+                <!-- Calendar Widget -->
+                <div class="sidebar-card calendar-widget">
+                    <div class="sidebar-title">
+                        <i class="fas fa-calendar"></i> Event Calendar
+                    </div>
+                    <div class="calendar-header">
+                        <button id="prevMonth"><i class="fas fa-chevron-left"></i></button>
+                        <h4 id="currentMonth">December 2023</h4>
+                        <button id="nextMonth"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div class="calendar-grid" id="calendarDays">
+                        <!-- Calendar days will be dynamically inserted -->
+                    </div>
+                    <button class="btn btn-accent btn-small" id="addToGoogleCalendar">
+                        <i class="fab fa-google"></i> Sync with Google Calendar
+                    </button>
+                </div>
+                
+                <!-- Upcoming Events -->
+                <div class="sidebar-card">
+                    <div class="sidebar-title">
+                        <i class="fas fa-bell"></i> Upcoming This Week
+                    </div>
+                    <div class="upcoming-events" id="upcomingEvents">
+                        <!-- Upcoming events will be dynamically inserted -->
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="sidebar-card">
+                    <div class="sidebar-title">
+                        <i class="fas fa-chart-line"></i> Platform Impact
+                    </div>
+                    <div class="impact-stats">
+                        <div class="upcoming-event">
+                            <div class="upcoming-date" style="background: #e8f5e9;">
+                                <div class="upcoming-day">+42%</div>
+                                <div class="upcoming-month">Engagement</div>
+                            </div>
+                            <div class="upcoming-details">
+                                <h4>Student Participation</h4>
+                                <p>Increased across campuses</p>
+                            </div>
+                        </div>
+                        <div class="upcoming-event">
+                            <div class="upcoming-date" style="background: #e3f2fd;">
+                                <div class="upcoming-day">18</div>
+                                <div class="upcoming-month">NGOs</div>
+                            </div>
+                            <div class="upcoming-details">
+                                <h4>Community Partners</h4>
+                                <p>Active collaborations</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map Page -->
+    <div class="page-content" id="map-page">
+        <section class="hero">
+            <div class="container">
+                <h2>Event Locations Map</h2>
+                <p>Explore all event locations across Hyderabad campuses on our interactive map. Click on markers for event details.</p>
+            </div>
+        </section>
+        
+        <div class="container">
+            <div class="map-container" style="height: 500px; margin-top: 2rem;">
+                <div id="fullMap"></div>
+            </div>
+            
+            <div class="section-header" style="margin-top: 3rem;">
+                <h2 class="section-title">Events by Location</h2>
+            </div>
+            
+            <div class="events-grid" id="mapEventsContainer">
+                <!-- Events for map page will be dynamically inserted -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Volunteers Page -->
+    <div class="page-content" id="volunteers-page">
+        <section class="hero">
+            <div class="container">
+                <h2>Our Volunteer Community</h2>
+                <p>Meet the dedicated students and community members who make Hyderabad's events successful through their participation and volunteering.</p>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-number" id="volunteerCount">1,250</div>
+                        <div class="stat-label">Active Volunteers</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">4,560</div>
+                        <div class="stat-label">Volunteer Hours</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">89%</div>
+                        <div class="stat-label">Satisfaction Rate</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">24</div>
+                        <div class="stat-label">Volunteer Leaders</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Top Volunteers</h2>
+                <button class="btn btn-primary" id="becomeVolunteerBtn">
+                    <i class="fas fa-user-plus"></i> Become a Volunteer
+                </button>
+            </div>
+            
+            <div class="volunteers-grid" id="volunteersContainer">
+                <!-- Volunteers will be dynamically inserted -->
+            </div>
+            
+            <div class="section-header" style="margin-top: 4rem;">
+                <h2 class="section-title">Volunteer Opportunities</h2>
+            </div>
+            
+            <div class="events-grid" id="volunteerEvents">
+                <!-- Volunteer events will be dynamically inserted -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Campuses Page -->
+    <div class="page-content" id="campuses-page">
+        <section class="hero">
+            <div class="container">
+                <h2>Hyderabad Campus Network</h2>
+                <p>Discover the participating campuses and institutions that form our vibrant Hyderabad event ecosystem.</p>
+            </div>
+        </section>
+        
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Participating Campuses</h2>
+                <button class="btn btn-primary" id="joinCampusBtn">
+                    <i class="fas fa-university"></i> Register Your Campus
+                </button>
+            </div>
+            
+            <div class="campuses-grid" id="campusesContainer">
+                <!-- Campuses will be dynamically inserted -->
+            </div>
+            
+            <div class="section-header" style="margin-top: 4rem;">
+                <h2 class="section-title">Campus Collaboration Statistics</h2>
+            </div>
+            
+            <div class="stats" style="justify-content: space-around;">
+                <div class="stat-item">
+                    <div class="stat-number">48</div>
+                    <div class="stat-label">Joint Events</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">Participating Campuses</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">15</div>
+                    <div class="stat-label">Student Clubs</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">6</div>
+                    <div class="stat-label">Inter-Campus Competitions</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Page -->
+    <div class="page-content" id="about-page">
+        <section class="hero">
+            <div class="container">
+                <h2>About Hyderabad Campus Connect</h2>
+                <p>Our mission is to foster community engagement and youth involvement through unified event coordination across Hyderabad campuses.</p>
+            </div>
+        </section>
+        
+        <div class="container">
+            <div class="about-content">
+                <div class="about-section">
+                    <h2 class="section-title">Our Mission</h2>
+                    <p>Hyderabad Campus Connect was created to solve the problem of fragmented information on cultural, tech, and community service events that limits student participation and civic engagement across Hyderabad campuses.</p>
+                    <p>We provide a unified platform for discovering and registering for events, connecting students, community members, colleges, and local NGOs.</p>
+                </div>
+                
+                <div class="about-section">
+                    <h2 class="section-title">Our Impact</h2>
+                    <p>Since our launch, we have successfully:</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 1rem; line-height: 1.8;">
+                        <li>Increased event participation rates by 42% across campuses</li>
+                        <li>Connected 12 campuses and 18 local NGOs</li>
+                        <li>Facilitated over 200 events with 12,500+ registrations</li>
+                        <li>Engaged 1,250+ active volunteers in community service</li>
+                        <li>Reduced event promotion costs by 60% for organizers</li>
+                    </ul>
+                </div>
+                
+                <div class="about-section">
+                    <h2 class="section-title">Our Team</h2>
+                    <div class="team-grid">
+                        <div class="team-member">
+                            <div class="volunteer-avatar">MV</div>
+                            <h4>Manduri Varshitha</h4>
+                            <p>Team Leader</p>
+                           
+                        </div>
+                        <div class="team-member">
+                            <div class="volunteer-avatar">NVS</div>
+                            <h4>Nidumolu Veda Samhitha</h4>
+                            <p>Team Member</p>
+                           
+                        </div>
+                        <div class="team-member">
+                            <div class="volunteer-avatar">MS</div>
+                            <h4>Maineni Srihitha</h4>
+                            <p>Team Member</p>
+                           
+                        </div>
+                        
+                    </div>
+                </div>
+                
+                <div class="about-section">
+                    <h2 class="section-title">Technology Stack</h2>
+                    <div class="volunteer-skills" style="justify-content: flex-start;">
+                        <div class="skill-tag">HTML/CSS/JavaScript</div>
+                        <div class="skill-tag">Firebase</div>
+                        <div class="skill-tag">Google Maps API</div>
+                        <div class="skill-tag">Google Calendar API</div>
+                        <div class="skill-tag">Responsive Design</div>
+                        <div class="skill-tag">LocalStorage</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Event Modal -->
+    <div class="modal" id="createEventModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Event</h3>
+                <button class="close-modal" id="closeCreateEventModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="eventForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eventTitle">Event Title *</label>
+                            <input type="text" id="eventTitle" class="form-control" placeholder="e.g., Tech Hackathon 2024" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="eventCategory">Category *</label>
+                            <select id="eventCategory" class="form-control" required>
+                                <option value="">Select Category</option>
+                                <option value="cultural">Cultural</option>
+                                <option value="tech">Tech</option>
+                                <option value="community">Community Service</option>
+                                <option value="sports">Sports</option>
+                                <option value="workshop">Workshop</option>
+                                <option value="seminar">Seminar</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="eventDescription">Description *</label>
+                        <textarea id="eventDescription" class="form-control" rows="3" placeholder="Describe your event..." required></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eventDate">Date *</label>
+                            <input type="date" id="eventDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="eventTime">Time *</label>
+                            <input type="time" id="eventTime" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eventLocation">Location *</label>
+                            <input type="text" id="eventLocation" class="form-control" placeholder="e.g., University of Hyderabad" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="eventCampus">Campus/Community</label>
+                            <select id="eventCampus" class="form-control">
+                                <option value="">Select Campus</option>
+                                <option value="UoH">University of Hyderabad</option>
+                                <option value="IIIT">IIIT Hyderabad</option>
+                                <option value="BITS">BITS Pilani Hyderabad</option>
+                                <option value="JNTU">JNTU Hyderabad</option>
+                                <option value="HCU">Hyderabad Central University</option>
+                                <option value="community">Local Community</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="organizerName">Organizer Name *</label>
+                            <input type="text" id="organizerName" class="form-control" placeholder="Your name or organization" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="organizerEmail">Contact Email *</label>
+                            <input type="email" id="organizerEmail" class="form-control" placeholder="contact@example.com" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="maxParticipants">Maximum Participants</label>
+                        <input type="number" id="maxParticipants" class="form-control" placeholder="Leave empty for unlimited" min="1">
+                    </div>
+                    
+                    <div class="form-group" style="text-align: center; margin-top: 2rem;">
+                        <button type="submit" class="btn btn-primary" style="padding: 12px 40px;">
+                            <i class="fas fa-calendar-plus"></i> Create Event
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Details Modal -->
+    <div class="modal" id="eventDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="detailEventTitle">Event Title</h3>
+                <button class="close-modal" id="closeEventDetailsModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Event details will be dynamically inserted -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>Login to Hyderabad Connect</h3>
+                <button class="close-modal" id="closeLoginModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" class="form-control" placeholder="student@campus.edu" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userType">I am a:</label>
+                        <select id="userType" class="form-control">
+                            <option value="student">Student</option>
+                            <option value="organizer">Event Organizer</option>
+                            <option value="volunteer">Volunteer</option>
+                            <option value="campus_admin">Campus Admin</option>
+                            <option value="ngo">NGO Representative</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" style="text-align: center; margin-top: 2rem;">
+                        <button type="submit" class="btn btn-primary" style="padding: 12px 40px; width: 100%;">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </button>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 1.5rem;">
+                        <p>Don't have an account? <a href="#" id="showSignup" style="color: var(--primary); font-weight: 600;">Sign up here</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h4>Hyderabad Campus Connect</h4>
+                    <p>Uniting students, communities, and organizations through events and volunteer opportunities across Hyderabad campuses.</p>
+                    <div style="margin-top: 15px; display: flex; gap: 15px;">
+                        <a href="#" style="color: white; font-size: 1.2rem;"><i class="fab fa-facebook"></i></a>
+                        <a href="#" style="color: white; font-size: 1.2rem;"><i class="fab fa-twitter"></i></a>
+                        <a href="#" style="color: white; font-size: 1.2rem;"><i class="fab fa-instagram"></i></a>
+                        <a href="#" style="color: white; font-size: 1.2rem;"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#" class="footer-nav-link" data-page="events">All Events</a></li>
+                        <li><a href="#" class="footer-nav-link" data-page="volunteers">Volunteer Opportunities</a></li>
+                        <li><a href="#" class="footer-nav-link" data-page="campuses">Campus Partners</a></li>
+                        <li><a href="#" class="footer-nav-link" data-page="about">About Us</a></li>
+                        <li><a href="#" class="footer-nav-link" data-page="map">Event Map</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Campuses</h4>
+                    <ul>
+                        <li><a href="#" class="footer-nav-link" data-page="campuses">University of Hyderabad</a></li>
+                        <li><a href="#" class="footer-nav-link" data-page="campuses">IIIT Hyderabad</a></li>
+                        <li><a href="#" class="footer-nav-link" data-page="campuses">BITS Pilani Hyderabad</a></li>
+                        <li><a href="#" class="footer-nav-link" data-page="campuses">JNTU Hyderabad</a></li>
+                        <li><a href="#" class="footer-nav-link" data-page="campuses">Other Institutions</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><i class="fas fa-envelope"></i> info@hyderabadcampusconnect.in</li>
+                        <li><i class="fas fa-phone"></i> +91 40 1234 5678</li>
+                        <li><i class="fas fa-map-marker-alt"></i> Hyderabad, Telangana</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 Hyderabad Campus Connect. Designed for Hackathon MVP. | Fostering community engagement and youth involvement in governance.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initial data for the application (simulating a database)
+        let events = JSON.parse(localStorage.getItem('hyderabadEvents')) || [
+            {
+                id: 1,
+                title: "Hyderabad Tech Summit 2023",
+                category: "tech",
+                description: "Annual technology conference featuring AI, blockchain, and cybersecurity workshops with industry experts.",
+                date: "2023-12-15",
+                time: "09:00",
+                location: "IIIT Hyderabad, Gachibowli",
+                campus: "IIIT",
+                organizer: "Tech Students Association",
+                contact: "tech@iiit.ac.in",
+                maxParticipants: 200,
+                registeredParticipants: 142,
+                lat: 17.4447,
+                lng: 78.3496
+            },
+            {
+                id: 2,
+                title: "Cultural Fest - Rangoli 2023",
+                category: "cultural",
+                description: "Inter-college cultural festival showcasing music, dance, drama, and art competitions.",
+                date: "2023-12-18",
+                time: "16:00",
+                location: "University of Hyderabad Auditorium",
+                campus: "UoH",
+                organizer: "Cultural Committee",
+                contact: "cultural@uohyd.ac.in",
+                maxParticipants: 500,
+                registeredParticipants: 387,
+                lat: 17.4590,
+                lng: 78.3350
+            },
+            {
+                id: 3,
+                title: "Community Clean-Up Drive",
+                category: "community",
+                description: "Volunteer for a cleaner Hyderabad! Join us in cleaning up the Hussain Sagar Lake area.",
+                date: "2023-12-10",
+                time: "07:00",
+                location: "Hussain Sagar Lake, Necklace Road",
+                campus: "community",
+                organizer: "Green Hyderabad NGO",
+                contact: "volunteer@greenhyderabad.org",
+                maxParticipants: 100,
+                registeredParticipants: 89,
+                lat: 17.4239,
+                lng: 78.4738
+            },
+            {
+                id: 4,
+                title: "AI & ML Workshop",
+                category: "workshop",
+                description: "Hands-on workshop on Artificial Intelligence and Machine Learning for beginners.",
+                date: "2023-12-12",
+                time: "14:00",
+                location: "BITS Pilani Hyderabad Campus",
+                campus: "BITS",
+                organizer: "Data Science Club",
+                contact: "aiworkshop@bitshyderabad.ac.in",
+                maxParticipants: 50,
+                registeredParticipants: 50,
+                lat: 17.5449,
+                lng: 78.5716
+            },
+            {
+                id: 5,
+                title: "Inter-College Cricket Tournament",
+                category: "sports",
+                description: "Annual inter-college cricket championship. Register your team now!",
+                date: "2023-12-20",
+                time: "08:00",
+                location: "JNTU Hyderabad Sports Ground",
+                campus: "JNTU",
+                organizer: "Sports Council",
+                contact: "sports@jntuh.ac.in",
+                maxParticipants: 160,
+                registeredParticipants: 128,
+                lat: 17.4933,
+                lng: 78.3914
+            },
+            {
+                id: 6,
+                title: "Women in Tech Seminar",
+                category: "seminar",
+                description: "Inspiring talks by successful women in technology from Hyderabad's IT industry.",
+                date: "2023-12-14",
+                time: "15:30",
+                location: "HCU Conference Hall",
+                campus: "HCU",
+                organizer: "Women Techmakers Hyderabad",
+                contact: "wtm@hyderabad.com",
+                maxParticipants: 120,
+                registeredParticipants: 98,
+                lat: 17.4528,
+                lng: 78.4690
+            }
+        ];
+
+        // Volunteers data
+        const volunteers = [
+            {
+                id: 1,
+                name: "Manduri Varshitha",
+                campus: "KLH",
+                events: 24,
+                hours: 120,
+                skills: ["Event Management", "Tech", "Leadership"],
+                avatar: "MV"
+            },
+            {
+                id: 2,
+                name: "Nidumolu Veda Samhitha",
+                campus: "KLH",
+                events: 18,
+                hours: 96,
+                skills: ["Community Service", "Cultural", "Coordination"],
+                avatar: "NVS"
+            },
+            {
+                id: 3,
+                name: "Maineni Srihitha",
+                campus: "KLH",
+                events: 15,
+                hours: 85,
+                skills: ["Technical", "Workshops", "Marketing"],
+                avatar: "MV"
+            },
+           
+        ];
+
+        // Campuses data
+        const campuses = [
+            {
+                id: 1,
+                name: "University of Hyderabad",
+                events: 45,
+                volunteers: 320,
+                clubs: 8,
+                contact: "events@uohyd.ac.in"
+            },
+            {
+                id: 2,
+                name: "IIIT Hyderabad",
+                events: 38,
+                volunteers: 280,
+                clubs: 6,
+                contact: "studentlife@iiit.ac.in"
+            },
+            {
+                id: 3,
+                name: "BITS Pilani Hyderabad",
+                events: 32,
+                volunteers: 240,
+                clubs: 7,
+                contact: "campusconnect@bitshyderabad.ac.in"
+            },
+            {
+                id: 4,
+                name: "JNTU Hyderabad",
+                events: 28,
+                volunteers: 190,
+                clubs: 5,
+                contact: "cultural@jntuh.ac.in"
+            },
+            {
+                id: 5,
+                name: "Hyderabad Central University",
+                events: 25,
+                volunteers: 175,
+                clubs: 4,
+                contact: "hcu.events@hcu.ac.in"
+            },
+            {
+                id: 6,
+                name: "Local Community & NGOs",
+                events: 40,
+                volunteers: 210,
+                clubs: 12,
+                contact: "community@hyderabadngos.org"
+            }
+        ];
+
+        // DOM Elements
+        const eventsContainer = document.getElementById('eventsContainer');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const createEventBtn = document.getElementById('createEventBtn');
+        const createEventModal = document.getElementById('createEventModal');
+        const closeCreateEventModal = document.getElementById('closeCreateEventModal');
+        const eventForm = document.getElementById('eventForm');
+        const eventDetailsModal = document.getElementById('eventDetailsModal');
+        const closeEventDetailsModal = document.getElementById('closeEventDetailsModal');
+        const calendarDays = document.getElementById('calendarDays');
+        const currentMonthElement = document.getElementById('currentMonth');
+        const prevMonthBtn = document.getElementById('prevMonth');
+        const nextMonthBtn = document.getElementById('nextMonth');
+        const upcomingEventsContainer = document.getElementById('upcomingEvents');
+        const addToGoogleCalendarBtn = document.getElementById('addToGoogleCalendar');
+        const totalEventsElement = document.getElementById('totalEvents');
+        const totalVolunteersElement = document.getElementById('totalVolunteers');
+        const campusesCountElement = document.getElementById('campusesCount');
+        
+        // Page navigation elements
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pageContents = document.querySelectorAll('.page-content');
+        const footerNavLinks = document.querySelectorAll('.footer-nav-link');
+        
+        // Modals
+        const loginBtn = document.getElementById('loginBtn');
+        const loginModal = document.getElementById('loginModal');
+        const closeLoginModal = document.getElementById('closeLoginModal');
+        const loginForm = document.getElementById('loginForm');
+        
+        // Maps
+        let mainMap = null;
+        let fullMap = null;
+        
+        // Current date for calendar
+        let currentDate = new Date();
+        let currentMonth = currentDate.getMonth();
+        let currentYear = currentDate.getFullYear();
+        
+        // Initialize the application
+        function init() {
+            // Save initial events to localStorage if not already saved
+            if (!localStorage.getItem('hyderabadEvents')) {
+                localStorage.setItem('hyderabadEvents', JSON.stringify(events));
+            }
+            
+            // Initialize main page (Events page)
+            initEventsPage();
+            
+            // Set event listeners
+            setupEventListeners();
+            
+            // Set up page navigation
+            setupPageNavigation();
+        }
+        
+        // Initialize events page
+        function initEventsPage() {
+            // Render events
+            renderEvents();
+            
+            // Initialize main map with event markers
+            if (!mainMap) {
+                mainMap = L.map('map').setView([17.3850, 78.4867], 12);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(mainMap);
+            }
+            updateMapMarkers(mainMap);
+            
+            // Initialize calendar
+            renderCalendar(currentMonth, currentYear);
+            
+            // Render upcoming events
+            renderUpcomingEvents();
+            
+            // Update stats
+            updateStats();
+        }
+        
+        // Initialize map page
+        function initMapPage() {
+            if (!fullMap) {
+                fullMap = L.map('fullMap').setView([17.3850, 78.4867], 12);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(fullMap);
+            }
+            updateMapMarkers(fullMap);
+            
+            // Render events for map page
+            renderMapPageEvents();
+        }
+        
+        // Initialize volunteers page
+        function initVolunteersPage() {
+            renderVolunteers();
+            renderVolunteerEvents();
+        }
+        
+        // Initialize campuses page
+        function initCampusesPage() {
+            renderCampuses();
+        }
+        
+        // Render events to the page
+        function renderEvents(filter = 'all') {
+            if (!eventsContainer) return;
+            
+            eventsContainer.innerHTML = '';
+            
+            const filteredEvents = filter === 'all' 
+                ? events 
+                : events.filter(event => event.category === filter);
+            
+            // Update total events count
+            if (totalEventsElement) {
+                totalEventsElement.textContent = filteredEvents.length;
+            }
+            
+            filteredEvents.forEach(event => {
+                createEventCard(event, eventsContainer);
+            });
+            
+            // Add event listeners to the new buttons
+            document.querySelectorAll('.register-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const eventId = parseInt(this.dataset.id);
+                    registerForEvent(eventId, this);
+                });
+            });
+            
+            document.querySelectorAll('.details-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const eventId = parseInt(this.dataset.id);
+                    showEventDetails(eventId);
+                });
+            });
+        }
+        
+        // Create an event card element
+        function createEventCard(event, container) {
+            const eventDate = new Date(event.date);
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const day = eventDate.getDate();
+            const month = monthNames[eventDate.getMonth()];
+            
+            // Determine if user is already registered (simulated)
+            const isRegistered = Math.random() > 0.5;
+            
+            // Category color mapping
+            const categoryColors = {
+                'cultural': '#FF6B35',
+                'tech': '#2A5CAA',
+                'community': '#00A896',
+                'sports': '#9C27B0',
+                'workshop': '#FF9800',
+                'seminar': '#607D8B'
+            };
+            
+            const eventCard = document.createElement('div');
+            eventCard.className = 'event-card fade-in';
+            eventCard.dataset.id = event.id;
+            eventCard.dataset.category = event.category;
+            
+            eventCard.innerHTML = `
+                <div class="event-header">
+                    <span class="event-category" style="background: ${categoryColors[event.category] || '#666'}">
+                        ${event.category.charAt(0).toUpperCase() + event.category.slice(1)}
+                    </span>
+                    <div class="event-date">
+                        <div class="event-day">${day}</div>
+                        <div class="event-month">${month}</div>
+                    </div>
+                </div>
+                <div class="event-body">
+                    <h3 class="event-title">${event.title}</h3>
+                    <p class="event-description">${event.description}</p>
+                    <div class="event-meta">
+                        <div><i class="fas fa-clock"></i> ${event.time}</div>
+                        <div><i class="fas fa-map-marker-alt"></i> ${event.location}</div>
+                        <div><i class="fas fa-university"></i> ${getCampusName(event.campus)}</div>
+                    </div>
+                </div>
+                <div class="event-footer">
+                    <div class="event-actions">
+                        <button class="btn btn-small ${isRegistered ? 'btn-success' : 'btn-primary'} register-btn" data-id="${event.id}">
+                            <i class="fas ${isRegistered ? 'fa-check' : 'fa-user-plus'}"></i> 
+                            ${isRegistered ? 'Registered' : 'Register'}
+                        </button>
+                        <button class="btn btn-small btn-outline details-btn" data-id="${event.id}">
+                            <i class="fas fa-info-circle"></i> Details
+                        </button>
+                    </div>
+                    <div class="participants">
+                        <i class="fas fa-users"></i> ${event.registeredParticipants}/${event.maxParticipants || '∞'}
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(eventCard);
+        }
+        
+        // Update map with event markers
+        function updateMapMarkers(mapInstance) {
+            if (!mapInstance) return;
+            
+            // Clear existing markers
+            mapInstance.eachLayer(function(layer) {
+                if (layer instanceof L.Marker) {
+                    mapInstance.removeLayer(layer);
+                }
+            });
+            
+            // Add markers for each event
+            events.forEach(event => {
+                if (event.lat && event.lng) {
+                    const marker = L.marker([event.lat, event.lng])
+                        .addTo(mapInstance)
+                        .bindPopup(`
+                            <strong>${event.title}</strong><br>
+                            ${event.date} at ${event.time}<br>
+                            ${event.location}<br>
+                            <button onclick="window.showEventDetails(${event.id})" style="margin-top: 5px; background: #2A5CAA; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+                                View Details
+                            </button>
+                        `);
+                }
+            });
+        }
+        
+        // Render calendar
+        function renderCalendar(month, year) {
+            if (!calendarDays) return;
+            
+            calendarDays.innerHTML = '';
+            
+            // Set current month display
+            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            currentMonthElement.textContent = `${monthNames[month]} ${year}`;
+            
+            // Get first day of month and total days
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            // Add day headers
+            const dayHeaders = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+            dayHeaders.forEach(day => {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                dayElement.style.fontWeight = 'bold';
+                dayElement.textContent = day;
+                calendarDays.appendChild(dayElement);
+            });
+            
+            // Add empty cells for days before the first day of the month
+            for (let i = 0; i < firstDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'calendar-day';
+                calendarDays.appendChild(emptyDay);
+            }
+            
+            // Add days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                dayElement.textContent = day;
+                
+                // Check if any events are on this day
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const hasEvent = events.some(event => event.date === dateStr);
+                
+                if (hasEvent) {
+                    dayElement.classList.add('event-day');
+                    dayElement.title = 'Events on this day';
+                    dayElement.addEventListener('click', () => {
+                        filterEventsByDate(dateStr);
+                    });
+                }
+                
+                // Highlight today
+                const today = new Date();
+                if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                    dayElement.style.backgroundColor = '#e3f2fd';
+                    dayElement.style.fontWeight = 'bold';
+                }
+                
+                calendarDays.appendChild(dayElement);
+            }
+        }
+        
+        // Render upcoming events for sidebar
+        function renderUpcomingEvents() {
+            if (!upcomingEventsContainer) return;
+            
+            upcomingEventsContainer.innerHTML = '';
+            
+            // Get events for the next 7 days
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const nextWeek = new Date(today);
+            nextWeek.setDate(today.getDate() + 7);
+            
+            const upcoming = events.filter(event => {
+                const eventDate = new Date(event.date);
+                eventDate.setHours(0, 0, 0, 0);
+                return eventDate >= today && eventDate <= nextWeek;
+            }).slice(0, 3); // Show only 3 upcoming events
+            
+            if (upcoming.length === 0) {
+                upcomingEventsContainer.innerHTML = '<p style="color: #777; text-align: center;">No upcoming events this week</p>';
+                return;
+            }
+            
+            upcoming.forEach(event => {
+                const eventDate = new Date(event.date);
+                const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+                const day = eventDate.getDate();
+                const month = monthNames[eventDate.getMonth()];
+                
+                const eventElement = document.createElement('div');
+                eventElement.className = 'upcoming-event';
+                eventElement.innerHTML = `
+                    <div class="upcoming-date">
+                        <div class="upcoming-day">${day}</div>
+                        <div class="upcoming-month">${month}</div>
+                    </div>
+                    <div class="upcoming-details">
+                        <h4>${event.title}</h4>
+                        <p>${event.time} • ${event.location}</p>
+                        <button class="btn btn-small btn-primary" style="margin-top: 5px; padding: 3px 10px; font-size: 0.8rem;" data-id="${event.id}">
+                            Details
+                        </button>
+                    </div>
+                `;
+                
+                upcomingEventsContainer.appendChild(eventElement);
+            });
+            
+            // Add event listeners to details buttons
+            upcomingEventsContainer.querySelectorAll('.btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const eventId = parseInt(this.dataset.id);
+                    showEventDetails(eventId);
+                });
+            });
+        }
+        
+        // Render volunteers page
+        function renderVolunteers() {
+            const volunteersContainer = document.getElementById('volunteersContainer');
+            if (!volunteersContainer) return;
+            
+            volunteersContainer.innerHTML = '';
+            
+            volunteers.forEach(volunteer => {
+                const volunteerCard = document.createElement('div');
+                volunteerCard.className = 'volunteer-card fade-in';
+                
+                volunteerCard.innerHTML = `
+                    <div class="volunteer-avatar">${volunteer.avatar}</div>
+                    <h3>${volunteer.name}</h3>
+                    <p><i class="fas fa-university"></i> ${volunteer.campus}</p>
+                    <div class="volunteer-stats" style="display: flex; justify-content: space-around; margin: 1rem 0;">
+                        <div>
+                            <div style="font-weight: 700; font-size: 1.2rem;">${volunteer.events}</div>
+                            <div style="font-size: 0.8rem; color: #666;">Events</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 1.2rem;">${volunteer.hours}</div>
+                            <div style="font-size: 0.8rem; color: #666;">Hours</div>
+                        </div>
+                    </div>
+                    <div class="volunteer-skills">
+                        ${volunteer.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                    </div>
+                    <button class="btn btn-primary btn-small" style="margin-top: 1rem;" data-id="${volunteer.id}">
+                        <i class="fas fa-envelope"></i> Contact
+                    </button>
+                `;
+                
+                volunteersContainer.appendChild(volunteerCard);
+            });
+        }
+        
+        // Render volunteer events
+        function renderVolunteerEvents() {
+            const volunteerEventsContainer = document.getElementById('volunteerEvents');
+            if (!volunteerEventsContainer) return;
+            
+            volunteerEventsContainer.innerHTML = '';
+            
+            // Get community service events
+            const volunteerEvents = events.filter(event => event.category === 'community').slice(0, 3);
+            
+            volunteerEvents.forEach(event => {
+                createEventCard(event, volunteerEventsContainer);
+            });
+        }
+        
+        // Render campuses page
+        function renderCampuses() {
+            const campusesContainer = document.getElementById('campusesContainer');
+            if (!campusesContainer) return;
+            
+            campusesContainer.innerHTML = '';
+            
+            campuses.forEach(campus => {
+                const campusCard = document.createElement('div');
+                campusCard.className = 'campus-card fade-in';
+                
+                campusCard.innerHTML = `
+                    <div class="campus-header">
+                        <h3>${campus.name}</h3>
+                    </div>
+                    <div class="campus-stats">
+                        <div class="campus-stat">
+                            <div class="campus-stat-number">${campus.events}</div>
+                            <div class="campus-stat-label">Events</div>
+                        </div>
+                        <div class="campus-stat">
+                            <div class="campus-stat-number">${campus.volunteers}</div>
+                            <div class="campus-stat-label">Volunteers</div>
+                        </div>
+                        <div class="campus-stat">
+                            <div class="campus-stat-number">${campus.clubs}</div>
+                            <div class="campus-stat-label">Clubs</div>
+                        </div>
+                    </div>
+                    <div class="campus-body">
+                        <p><strong>Contact:</strong> ${campus.contact}</p>
+                        <button class="btn btn-primary btn-small" style="margin-top: 1rem;" data-id="${campus.id}">
+                            <i class="fas fa-calendar-alt"></i> View Campus Events
+                        </button>
+                    </div>
+                `;
+                
+                campusesContainer.appendChild(campusCard);
+            });
+        }
+        
+        // Render events for map page
+        function renderMapPageEvents() {
+            const mapEventsContainer = document.getElementById('mapEventsContainer');
+            if (!mapEventsContainer) return;
+            
+            mapEventsContainer.innerHTML = '';
+            
+            events.forEach(event => {
+                createEventCard(event, mapEventsContainer);
+            });
+        }
+        
+        // Update platform statistics
+        function updateStats() {
+            // Calculate total volunteers (sum of registered participants)
+            const totalVolunteers = events.reduce((sum, event) => sum + event.registeredParticipants, 0);
+            if (totalVolunteersElement) {
+                totalVolunteersElement.textContent = totalVolunteers.toLocaleString();
+            }
+            
+            // Update campuses count
+            if (campusesCountElement) {
+                campusesCountElement.textContent = campuses.length;
+            }
+            
+            // Update participation rate
+            const totalCapacity = events.reduce((sum, event) => sum + (event.maxParticipants || 0), 0);
+            const participationRate = totalCapacity > 0 ? Math.round((totalVolunteers / totalCapacity) * 100) : 0;
+            const participationRateElement = document.getElementById('participationRate');
+            if (participationRateElement) {
+                participationRateElement.textContent = `${participationRate}%`;
+            }
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Filter buttons
+            if (filterButtons) {
+                filterButtons.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        // Remove active class from all buttons
+                        filterButtons.forEach(b => b.classList.remove('active'));
+                        // Add active class to clicked button
+                        this.classList.add('active');
+                        // Filter events
+                        renderEvents(this.dataset.filter);
+                    });
+                });
+            }
+            
+            // Create event modal
+            if (createEventBtn) {
+                createEventBtn.addEventListener('click', () => {
+                    createEventModal.style.display = 'flex';
+                    // Set default date to tomorrow
+                    const tomorrow = new Date();
+                    tomorrow.setDate(tomorrow.getDate() + 1);
+                    document.getElementById('eventDate').valueAsDate = tomorrow;
+                });
+            }
+            
+            if (closeCreateEventModal) {
+                closeCreateEventModal.addEventListener('click', () => {
+                    createEventModal.style.display = 'none';
+                });
+            }
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === createEventModal) {
+                    createEventModal.style.display = 'none';
+                }
+                if (e.target === eventDetailsModal) {
+                    eventDetailsModal.style.display = 'none';
+                }
+                if (e.target === loginModal) {
+                    loginModal.style.display = 'none';
+                }
+            });
+            
+            // Event form submission
+            if (eventForm) {
+                eventForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Generate a new ID
+                    const newId = events.length > 0 ? Math.max(...events.map(e => e.id)) + 1 : 1;
+                    
+                    // Get form values
+                    const newEvent = {
+                        id: newId,
+                        title: document.getElementById('eventTitle').value,
+                        category: document.getElementById('eventCategory').value,
+                        description: document.getElementById('eventDescription').value,
+                        date: document.getElementById('eventDate').value,
+                        time: document.getElementById('eventTime').value,
+                        location: document.getElementById('eventLocation').value,
+                        campus: document.getElementById('eventCampus').value,
+                        organizer: document.getElementById('organizerName').value,
+                        contact: document.getElementById('organizerEmail').value,
+                        maxParticipants: document.getElementById('maxParticipants').value ? parseInt(document.getElementById('maxParticipants').value) : null,
+                        registeredParticipants: 0,
+                        lat: getRandomLat(),
+                        lng: getRandomLng()
+                    };
+                    
+                    // Add to events array
+                    events.push(newEvent);
+                    
+                    // Save to localStorage
+                    localStorage.setItem('hyderabadEvents', JSON.stringify(events));
+                    
+                    // Close modal
+                    createEventModal.style.display = 'none';
+                    
+                    // Reset form
+                    eventForm.reset();
+                    
+                    // Re-render events
+                    const activeFilter = document.querySelector('.filter-btn.active');
+                    if (activeFilter) {
+                        renderEvents(activeFilter.dataset.filter);
+                    }
+                    
+                    // Update map
+                    updateMapMarkers(mainMap);
+                    if (fullMap) {
+                        updateMapMarkers(fullMap);
+                    }
+                    
+                    // Update calendar
+                    renderCalendar(currentMonth, currentYear);
+                    
+                    // Update upcoming events
+                    renderUpcomingEvents();
+                    
+                    // Update stats
+                    updateStats();
+                    
+                    // Show success message
+                    alert('Event created successfully!');
+                });
+            }
+            
+            // Event details modal
+            if (closeEventDetailsModal) {
+                closeEventDetailsModal.addEventListener('click', () => {
+                    eventDetailsModal.style.display = 'none';
+                });
+            }
+            
+            // Calendar navigation
+            if (prevMonthBtn) {
+                prevMonthBtn.addEventListener('click', () => {
+                    currentMonth--;
+                    if (currentMonth < 0) {
+                        currentMonth = 11;
+                        currentYear--;
+                    }
+                    renderCalendar(currentMonth, currentYear);
+                });
+            }
+            
+            if (nextMonthBtn) {
+                nextMonthBtn.addEventListener('click', () => {
+                    currentMonth++;
+                    if (currentMonth > 11) {
+                        currentMonth = 0;
+                        currentYear++;
+                    }
+                    renderCalendar(currentMonth, currentYear);
+                });
+            }
+            
+            // Google Calendar integration button
+            if (addToGoogleCalendarBtn) {
+                addToGoogleCalendarBtn.addEventListener('click', () => {
+                    alert('Google Calendar integration would be implemented with Google Calendar API. This is a simulation for the hackathon MVP.');
+                });
+            }
+            
+            // Login button
+            if (loginBtn) {
+                loginBtn.addEventListener('click', () => {
+                    loginModal.style.display = 'flex';
+                });
+            }
+            
+            // Login modal
+            if (closeLoginModal) {
+                closeLoginModal.addEventListener('click', () => {
+                    loginModal.style.display = 'none';
+                });
+            }
+            
+            // Login form
+            if (loginForm) {
+                loginForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const email = document.getElementById('loginEmail').value;
+                    const userType = document.getElementById('userType').value;
+                    
+                    alert(`Welcome! Logged in as ${email} (${userType}). This is a frontend-only simulation - actual authentication would use Firebase.`);
+                    loginModal.style.display = 'none';
+                    loginForm.reset();
+                });
+            }
+            
+            // Become a volunteer button
+            const becomeVolunteerBtn = document.getElementById('becomeVolunteerBtn');
+            if (becomeVolunteerBtn) {
+                becomeVolunteerBtn.addEventListener('click', () => {
+                    alert('Volunteer registration would be implemented with a backend. This is a frontend simulation.');
+                });
+            }
+            
+            // Join campus button
+            const joinCampusBtn = document.getElementById('joinCampusBtn');
+            if (joinCampusBtn) {
+                joinCampusBtn.addEventListener('click', () => {
+                    alert('Campus registration form would be implemented with a backend. This is a frontend simulation.');
+                });
+            }
+        }
+        
+        // Setup page navigation
+        function setupPageNavigation() {
+            // Main navigation links
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.dataset.page;
+                    
+                    // Update active nav link
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Hide all pages
+                    pageContents.forEach(page => page.classList.remove('active'));
+                    
+                    // Show selected page
+                    const targetPage = document.getElementById(`${pageId}-page`);
+                    if (targetPage) {
+                        targetPage.classList.add('active');
+                        
+                        // Initialize the page if needed
+                        switch(pageId) {
+                            case 'events':
+                                initEventsPage();
+                                break;
+                            case 'map':
+                                initMapPage();
+                                break;
+                            case 'volunteers':
+                                initVolunteersPage();
+                                break;
+                            case 'campuses':
+                                initCampusesPage();
+                                break;
+                            case 'about':
+                                // About page is static, no initialization needed
+                                break;
+                        }
+                    }
+                });
+            });
+            
+            // Footer navigation links
+            footerNavLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.dataset.page;
+                    
+                    // Update active nav link
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    const correspondingNavLink = document.querySelector(`.nav-link[data-page="${pageId}"]`);
+                    if (correspondingNavLink) {
+                        correspondingNavLink.classList.add('active');
+                    }
+                    
+                    // Hide all pages
+                    pageContents.forEach(page => page.classList.remove('active'));
+                    
+                    // Show selected page
+                    const targetPage = document.getElementById(`${pageId}-page`);
+                    if (targetPage) {
+                        targetPage.classList.add('active');
+                        
+                        // Initialize the page if needed
+                        switch(pageId) {
+                            case 'events':
+                                initEventsPage();
+                                break;
+                            case 'map':
+                                initMapPage();
+                                break;
+                            case 'volunteers':
+                                initVolunteersPage();
+                                break;
+                            case 'campuses':
+                                initCampusesPage();
+                                break;
+                            case 'about':
+                                // About page is static, no initialization needed
+                                break;
+                        }
+                    }
+                });
+            });
+        }
+        
+        // Register for an event
+        function registerForEvent(eventId, buttonElement) {
+            const event = events.find(e => e.id === eventId);
+            
+            if (!event) return;
+            
+            // Check if event is full
+            if (event.maxParticipants && event.registeredParticipants >= event.maxParticipants) {
+                alert('Sorry, this event is full!');
+                return;
+            }
+            
+            // Check if already registered
+            const isRegistered = buttonElement.classList.contains('btn-success');
+            
+            if (isRegistered) {
+                // Unregister
+                event.registeredParticipants--;
+                buttonElement.innerHTML = '<i class="fas fa-user-plus"></i> Register';
+                buttonElement.classList.remove('btn-success');
+                buttonElement.classList.add('btn-primary');
+                
+                // Update participants count in the UI
+                const participantsElement = buttonElement.closest('.event-footer').querySelector('.participants');
+                if (participantsElement) {
+                    participantsElement.innerHTML = `<i class="fas fa-users"></i> ${event.registeredParticipants}/${event.maxParticipants || '∞'}`;
+                }
+                
+                alert('You have been unregistered from this event.');
+            } else {
+                // Register
+                event.registeredParticipants++;
+                buttonElement.innerHTML = '<i class="fas fa-check"></i> Registered';
+                buttonElement.classList.remove('btn-primary');
+                buttonElement.classList.add('btn-success');
+                
+                // Update participants count in the UI
+                const participantsElement = buttonElement.closest('.event-footer').querySelector('.participants');
+                if (participantsElement) {
+                    participantsElement.innerHTML = `<i class="fas fa-users"></i> ${event.registeredParticipants}/${event.maxParticipants || '∞'}`;
+                }
+                
+                alert('Successfully registered for the event!');
+            }
+            
+            // Update localStorage
+            localStorage.setItem('hyderabadEvents', JSON.stringify(events));
+            
+            // Update stats
+            updateStats();
+        }
+        
+        // Show event details
+        window.showEventDetails = function(eventId) {
+            const event = events.find(e => e.id === eventId);
+            
+            if (!event) return;
+            
+            const eventDate = new Date(event.date);
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const formattedDate = eventDate.toLocaleDateString('en-US', options);
+            
+            // Update modal title
+            document.getElementById('detailEventTitle').textContent = event.title;
+            
+            // Update modal body
+            const modalBody = eventDetailsModal.querySelector('.modal-body');
+            
+            // Category color mapping
+            const categoryColors = {
+                'cultural': '#FF6B35',
+                'tech': '#2A5CAA',
+                'community': '#00A896',
+                'sports': '#9C27B0',
+                'workshop': '#FF9800',
+                'seminar': '#607D8B'
+            };
+            
+            modalBody.innerHTML = `
+                <div style="display: flex; gap: 20px; margin-bottom: 2rem;">
+                    <div style="flex: 1;">
+                        <div style="background: ${categoryColors[event.category] || '#666'}; color: white; padding: 5px 15px; border-radius: 30px; display: inline-block; font-weight: 600; margin-bottom: 15px;">
+                            ${event.category.charAt(0).toUpperCase() + event.category.slice(1)}
+                        </div>
+                        <h4 style="margin-bottom: 10px;">Event Details</h4>
+                        <p style="margin-bottom: 20px;">${event.description}</p>
+                        
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                            <h5 style="margin-bottom: 15px; color: #2A5CAA;">Event Information</h5>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div>
+                                    <p><strong><i class="fas fa-calendar-alt" style="color: #2A5CAA;"></i> Date:</strong><br>${formattedDate}</p>
+                                    <p><strong><i class="fas fa-clock" style="color: #2A5CAA;"></i> Time:</strong><br>${event.time}</p>
+                                </div>
+                                <div>
+                                    <p><strong><i class="fas fa-map-marker-alt" style="color: #2A5CAA;"></i> Location:</strong><br>${event.location}</p>
+                                    <p><strong><i class="fas fa-university" style="color: #2A5CAA;"></i> Campus:</strong><br>${getCampusName(event.campus)}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                            <h5 style="margin-bottom: 15px; color: #2A5CAA;">Organizer Information</h5>
+                            <p><strong>Organizer:</strong> ${event.organizer}</p>
+                            <p><strong>Contact Email:</strong> ${event.contact}</p>
+                            <p><strong>Participants:</strong> ${event.registeredParticipants} registered${event.maxParticipants ? ` out of ${event.maxParticipants} maximum` : ''}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn btn-primary" id="registerFromDetails" data-id="${event.id}" style="padding: 12px 30px;">
+                        <i class="fas fa-user-plus"></i> Register for this Event
+                    </button>
+                    <button class="btn btn-outline" id="addToCalendar" style="padding: 12px 30px; margin-left: 10px;">
+                        <i class="fas fa-calendar-plus"></i> Add to My Calendar
+                    </button>
+                </div>
+            `;
+            
+            // Show the modal
+            eventDetailsModal.style.display = 'flex';
+            
+            // Add event listener to register button in modal
+            const registerBtn = document.getElementById('registerFromDetails');
+            if (registerBtn) {
+                registerBtn.addEventListener('click', function() {
+                    const eventId = parseInt(this.dataset.id);
+                    // Find and click the register button in the event card
+                    const registerBtn = document.querySelector(`.register-btn[data-id="${eventId}"]`);
+                    if (registerBtn) {
+                        registerBtn.click();
+                    }
+                    // Update the button in the modal
+                    if (this.innerHTML.includes('Register')) {
+                        this.innerHTML = '<i class="fas fa-check"></i> Registered';
+                        this.classList.remove('btn-primary');
+                        this.classList.add('btn-success');
+                    } else {
+                        this.innerHTML = '<i class="fas fa-user-plus"></i> Register';
+                        this.classList.remove('btn-success');
+                        this.classList.add('btn-primary');
+                    }
+                });
+            }
+            
+            // Add event listener to calendar button
+            const calendarBtn = document.getElementById('addToCalendar');
+            if (calendarBtn) {
+                calendarBtn.addEventListener('click', () => {
+                    alert('This would integrate with Google Calendar API in a full implementation.');
+                });
+            }
+        };
+        
+        // Filter events by date
+        function filterEventsByDate(dateStr) {
+            // Highlight the date in calendar
+            const allDays = calendarDays.querySelectorAll('.calendar-day');
+            allDays.forEach(day => {
+                day.style.backgroundColor = '';
+                day.style.fontWeight = '';
+            });
+            
+            // Find and highlight the clicked day
+            allDays.forEach(day => {
+                if (day.textContent === String(new Date(dateStr).getDate())) {
+                    day.style.backgroundColor = '#00A896';
+                    day.style.color = 'white';
+                }
+            });
+            
+            // Filter events to show only those on the selected date
+            const filteredEvents = events.filter(event => event.date === dateStr);
+            
+            // Update events display
+            if (filteredEvents.length > 0) {
+                // Temporarily change filter to show only these events
+                const tempEvents = [...events];
+                events = filteredEvents;
+                renderEvents('all');
+                events = tempEvents;
+                
+                // Show message
+                setTimeout(() => {
+                    alert(`Showing ${filteredEvents.length} event(s) on ${new Date(dateStr).toLocaleDateString()}. Click "All Events" to see all events again.`);
+                }, 300);
+            } else {
+                alert('No events on this date.');
+            }
+        }
+        
+        // Helper function to get campus name from code
+        function getCampusName(code) {
+            const campuses = {
+                'UoH': 'University of Hyderabad',
+                'IIIT': 'IIIT Hyderabad',
+                'BITS': 'BITS Pilani Hyderabad',
+                'JNTU': 'JNTU Hyderabad',
+                'HCU': 'Hyderabad Central University',
+                'community': 'Local Community'
+            };
+            return campuses[code] || code;
+        }
+        
+        // Helper functions for random coordinates in Hyderabad area
+        function getRandomLat() {
+            return 17.3 + Math.random() * 0.5; // Hyderabad latitude range
+        }
+        
+        function getRandomLng() {
+            return 78.2 + Math.random() * 0.8; // Hyderabad longitude range
+        }
+        
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

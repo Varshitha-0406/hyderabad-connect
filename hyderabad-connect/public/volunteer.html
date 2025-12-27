@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Opportunities - Hyderabad Connect</title>
+    
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    <script src="../config/firebase-config.js" defer></script>
+    <script src="../config/google-maps-config.js" defer></script>
+    <script src="../config/constants.js" defer></script>
+    
+    <script src="../utils/validators.js" defer></script>
+    <script src="../utils/helpers.js" defer></script>
+    <script src="../utils/formatters.js" defer></script>
+    
+    <script src="js/auth.js" defer></script>
+    <script src="js/events.js" defer></script>
+    <script src="js/app.js" defer></script>
+    
+    <style>
+        .volunteer-hero {
+            background: linear-gradient(135deg, var(--secondary-green) 0%, var(--accent-teal) 100%);
+            color: white;
+            padding: 120px 0 80px;
+            margin-top: 70px;
+        }
+        
+        .volunteer-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-lg);
+            margin: var(--space-2xl) 0;
+        }
+        
+        .stat-card-volunteer {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: var(--space-xl);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .stat-card-volunteer i {
+            font-size: var(--font-size-3xl);
+            margin-bottom: var(--space-md);
+        }
+        
+        .stat-card-volunteer h3 {
+            font-size: var(--font-size-3xl);
+            margin: 0;
+            color: white;
+        }
+        
+        .stat-card-volunteer p {
+            margin: var(--space-xs) 0 0;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .opportunity-filters {
+            background: var(--white);
+            padding: var(--space-xl);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            margin-bottom: var(--space-2xl);
+        }
+        
+        .filter-categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+            margin-top: var(--space-md);
+        }
+        
+        .filter-category {
+            padding: var(--space-sm) var(--space-lg);
+            background: var(--bg-light);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .filter-category:hover {
+            background: var(--primary-blue-light);
+            color: var(--primary-blue);
+        }
+        
+        .filter-category.active {
+            background: var(--primary-blue);
+            color: white;
+        }
+        
+        .volunteer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: var(--space-xl);
+        }
+        
+        .volunteer-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-normal);
+        }
+        
+        .volunteer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .volunteer-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--gray-light);
+        }
+        
+        .volunteer-org {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            color: var(--gray-dark);
+            font-size: var(--font-size-sm);
+            margin-top: var(--space-xs);
+        }
+        
+        .volunteer-details {
+            padding: var(--space-lg);
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+            color: var(--gray-dark);
+            font-size: var(--font-size-sm);
+        }
+        
+        .detail-item i {
+            color: var(--primary-blue);
+            width: 20px;
+        }
+        
+        .volunteer-requirements {
+            background: var(--bg-light);
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            margin: var(--space-md) 0;
+        }
+        
+        .requirements-list {
+            list-style: none;
+        }
+        
+        .requirements-list li {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-xs);
+            font-size: var(--font-size-sm);
+        }
+        
+        .requirements-list i {
+            color: var(--secondary-green);
+        }
+        
+        .volunteer-footer {
+            padding: var(--space-lg);
+            border-top: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .apply-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+        
+        .volunteer-form-section {
+            background: var(--bg-lighter);
+            padding: var(--space-3xl) 0;
+            margin-top: var(--space-3xl);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <div class="loading-spinner"></div>
+        <h2 style="color: white; margin: 0;">Loading Volunteer Opportunities...</h2>
+    </div>
+    
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-hands-helping"></i>
+                    <span>Hyderabad Connect</span>
+                </a>
+            </div>
+            
+            <button class="nav-toggle" id="navToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="nav-menu" id="navMenu">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="events.html" class="nav-link">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Events</span>
+                </a>
+                <a href="volunteer.html" class="nav-link active">
+                    <i class="fas fa-handshake"></i>
+                    <span>Volunteer</span>
+                </a>
+                <a href="dashboard.html" class="nav-link" id="dashboardLink" style="display: none;">
+                    <i class="fas fa-user"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="about.html" class="nav-link">
+                    <i class="fas fa-info-circle"></i>
+                    <span>About</span>
+                </a>
+                
+                <div class="nav-auth" id="navAuth">
+                    <button class="btn btn-outline btn-sm" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Login</span>
+                    </button>
+                    <button class="btn btn-primary btn-sm" id="signupBtn">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Sign Up</span>
+                    </button>
+                </div>
+                
+                <div class="nav-user" id="navUser" style="display: none;">
+                    <div class="user-dropdown">
+                        <button class="user-profile">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a href="dashboard.html" class="dropdown-item">
+                                <i class="fas fa-tachometer-alt"></i>
+                                Dashboard
+                            </a>
+                            <a href="dashboard.html?tab=profile" class="dropdown-item">
+                                <i class="fas fa-user-edit"></i>
+                                Profile
+                            </a>
+                            <a href="dashboard.html?tab=events" class="dropdown-item">
+                                <i class="fas fa-calendar-check"></i>
+                                My Events
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <button class="dropdown-item" id="logoutBtn">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="volunteer-hero">
+        <div class="container">
+            <div class="section-header" style="color: white;">
+                <h1>Volunteer for Hyderabad</h1>
+                <p>Join hands to make a difference in your community. Find meaningful volunteer opportunities across Hyderabad campuses and neighborhoods.</p>
+                <a href="#volunteerForm" class="btn btn-accent btn-lg">
+                    <i class="fas fa-handshake"></i>
+                    Become a Volunteer
+                </a>
+            </div>
+            
+            <div class="volunteer-stats">
+                <div class="stat-card-volunteer">
+                    <i class="fas fa-users"></i>
+                    <h3>2,500+</h3>
+                    <p>Active Volunteers</p>
+                </div>
+                <div class="stat-card-volunteer">
+                    <i class="fas fa-hands-helping"></i>
+                    <h3>1,200+</h3>
+                    <p>Hours Contributed</p>
+                </div>
+                <div class="stat-card-volunteer">
+                    <i class="fas fa-building"></i>
+                    <h3>50+</h3>
+                    <p>Partner Organizations</p>
+                </div>
+                <div class="stat-card-volunteer">
+                    <i class="fas fa-tree"></i>
+                    <h3>15K+</h3>
+                    <p>Impact Created</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Volunteer Opportunities -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Available Opportunities</h2>
+                <p>Find volunteer positions that match your interests and skills</p>
+            </div>
+            
+            <div class="opportunity-filters">
+                <h3>Filter by Category</h3>
+                <div class="filter-categories" id="categoryFilters">
+                    <div class="filter-category active" data-category="all">All</div>
+                    <div class="filter-category" data-category="education">Education</div>
+                    <div class="filter-category" data-category="environment">Environment</div>
+                    <div class="filter-category" data-category="healthcare">Healthcare</div>
+                    <div class="filter-category" data-category="community">Community</div>
+                    <div class="filter-category" data-category="tech">Tech for Good</div>
+                    <div class="filter-category" data-category="animals">Animal Welfare</div>
+                    <div class="filter-category" data-category="elderly">Elderly Care</div>
+                </div>
+            </div>
+            
+            <div class="volunteer-grid" id="volunteerOpportunities">
+                <!-- Opportunities will be loaded here -->
+                <div class="text-center" style="grid-column: 1/-1;">
+                    <i class="fas fa-spinner fa-spin fa-3x mb-3" style="color: var(--primary-blue);"></i>
+                    <h3>Loading opportunities...</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Volunteer Registration Form -->
+    <section class="volunteer-form-section" id="volunteerForm">
+        <div class="container">
+            <div class="form-container">
+                <h2 class="text-center mb-4">Register as Volunteer</h2>
+                <p class="text-center mb-4">Join our volunteer community and start making a difference today!</p>
+                
+                <form id="volunteerRegistrationForm">
+                    <div class="form-group">
+                        <label class="form-label">Areas of Interest *</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="interests" value="education">
+                                <span>Education & Tutoring</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="interests" value="environment">
+                                <span>Environment & Cleanliness</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="interests" value="healthcare">
+                                <span>Healthcare & Awareness</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="interests" value="community">
+                                <span>Community Development</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="interests" value="tech">
+                                <span>Tech for Good</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="interests" value="animals">
+                                <span>Animal Welfare</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="interests" value="elderly">
+                                <span>Elderly Care</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="interests" value="disaster">
+                                <span>Disaster Relief</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Availability (Hours per week) *</label>
+                            <select class="form-select" name="availability" required>
+                                <option value="">Select hours</option>
+                                <option value="1-5">1-5 hours</option>
+                                <option value="5-10">5-10 hours</option>
+                                <option value="10-20">10-20 hours</option>
+                                <option value="20+">20+ hours</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Preferred Time</label>
+                            <select class="form-select" name="preferredTime">
+                                <option value="">Any time</option>
+                                <option value="weekdays">Weekdays</option>
+                                <option value="weekends">Weekends</option>
+                                <option value="mornings">Mornings</option>
+                                <option value="evenings">Evenings</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Skills & Experience</label>
+                        <textarea class="form-control" name="skills" rows="3" 
+                                  placeholder="List any relevant skills, experience, or certifications..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Why do you want to volunteer? *</label>
+                        <textarea class="form-control" name="motivation" rows="3" 
+                                  placeholder="Share your motivation for volunteering..." required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="terms" required>
+                            <span>I agree to receive communications about volunteer opportunities and agree to the <a href="#">Volunteer Agreement</a></span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">
+                            <i class="fas fa-user-check"></i>
+                            Register as Volunteer
+                        </button>
+                        <p class="text-center mt-2 font-sm">
+                            Already registered? <a href="#" id="loginFromVolunteer">Sign in</a> to view your dashboard
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-hands-helping"></i>
+                        <h3>Hyderabad Connect</h3>
+                    </div>
+                    <p class="footer-description">
+                        Making Hyderabad better through volunteerism and community engagement.
+                    </p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Volunteer Resources</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Getting Started Guide</a></li>
+                        <li><a href="#">Volunteer Handbook</a></li>
+                        <li><a href="#">Impact Stories</a></li>
+                        <li><a href="#">Training Materials</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>For Organizations</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Post Opportunities</a></li>
+                        <li><a href="#">Manage Volunteers</a></li>
+                        <li><a href="#">Impact Reporting</a></li>
+                        <li><a href="#">Partner With Us</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <ul class="contact-info">
+                        <li>
+                            <i class="fas fa-envelope"></i>
+                            <span>volunteer@hyderabadconnect.com</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-phone"></i>
+                            <span>+91 98765 43210</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Hyderabad Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Modals -->
+    <div id="modalsContainer"></div>
+    
+    <!-- Scripts -->
+    <script>
+        // Hide loading screen
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loadingScreen').style.opacity = '0';
+                setTimeout(function() {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                }, 500);
+            }, 1000);
+        });
+        
+        // Mobile navigation toggle
+        document.getElementById('navToggle').addEventListener('click', function() {
+            document.getElementById('navMenu').classList.toggle('show');
+        });
+        
+        // Category filter functionality
+        document.querySelectorAll('.filter-category').forEach(category => {
+            category.addEventListener('click', function() {
+                // Remove active class from all
+                document.querySelectorAll('.filter-category').forEach(c => {
+                    c.classList.remove('active');
+                });
+                
+                // Add active class to clicked
+                this.classList.add('active');
+                
+                // Filter opportunities
+                const category = this.dataset.category;
+                filterOpportunities(category);
+            });
+        });
+        
+        // Login from volunteer form
+        document.getElementById('loginFromVolunteer').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (window.authManager) {
+                window.authManager.showAuthModal('login');
+            }
+        });
+        
+        // Volunteer form submission
+        document.getElementById('volunteerRegistrationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!window.authManager || !window.authManager.currentUser) {
+                window.authManager.showAuthModal('login');
+                return;
+            }
+            
+            const formData = new FormData(this);
+            const volunteerData = {
+                interests: [],
+                availability: formData.get('availability'),
+                preferredTime: formData.get('preferredTime'),
+                skills: formData.get('skills'),
+                motivation: formData.get('motivation')
+            };
+            
+            // Get checked interests
+            formData.getAll('interests').forEach(interest => {
+                volunteerData.interests.push(interest);
+            });
+            
+            try {
+                // Update user profile with volunteer info
+                await window.authManager.updateProfile(window.authManager.currentUser.uid, {
+                    volunteerData: volunteerData,
+                    isVolunteer: true
+                });
+                
+                Helpers.showNotification('Successfully registered as volunteer!', 'success');
+                this.reset();
+                
+            } catch (error) {
+                console.error('Volunteer registration error:', error);
+                Helpers.showNotification('Error registering as volunteer', 'error');
+            }
+        });
+        
+        // Filter opportunities function
+        function filterOpportunities(category) {
+            const opportunities = document.querySelectorAll('.volunteer-card');
+            
+            opportunities.forEach(opportunity => {
+                if (category === 'all') {
+                    opportunity.style.display = 'block';
+                } else {
+                    const opportunityCategory = opportunity.dataset.category;
+                    if (opportunityCategory === category) {
+                        opportunity.style.display = 'block';
+                    } else {
+                        opportunity.style.display = 'none';
+                    }
+                }
+            });
+        }
+        
+        // Load sample opportunities
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                const container = document.getElementById('volunteerOpportunities');
+                if (container) {
+                    container.innerHTML = `
+                        <div class="volunteer-card" data-category="education">
+                            <div class="volunteer-header">
+                                <h3>Teaching Assistant - Weekend Classes</h3>
+                                <div class="volunteer-org">
+                                    <i class="fas fa-building"></i>
+                                    <span>Hyderabad Education Foundation</span>
+                                </div>
+                            </div>
+                            
+                            <div class="volunteer-details">
+                                <div class="detail-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>Secunderabad, Hyderabad</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>Saturdays, 9 AM - 12 PM</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-users"></i>
+                                    <span>5 volunteers needed</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span>3 hours per week</span>
+                                </div>
+                                
+                                <p>Assist in teaching basic English and Math to underprivileged children in weekend community classes.</p>
+                                
+                                <div class="volunteer-requirements">
+                                    <h4>Requirements:</h4>
+                                    <ul class="requirements-list">
+                                        <li><i class="fas fa-check"></i> Patience and good communication skills</li>
+                                        <li><i class="fas fa-check"></i> Basic knowledge of English and Math</li>
+                                        <li><i class="fas fa-check"></i> Commitment for at least 2 months</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="volunteer-footer">
+                                <span class="badge" style="background: var(--secondary-green-light); color: var(--secondary-green); padding: 4px 12px; border-radius: 12px; font-size: 12px;">
+                                    Education
+                                </span>
+                                <button class="btn btn-primary apply-btn">
+                                    <i class="fas fa-handshake"></i>
+                                    Apply Now
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="volunteer-card" data-category="environment">
+                            <div class="volunteer-header">
+                                <h3>Lake Cleanup Drive Volunteer</h3>
+                                <div class="volunteer-org">
+                                    <i class="fas fa-building"></i>
+                                    <span>Green Hyderabad Initiative</span>
+                                </div>
+                            </div>
+                            
+                            <div class="volunteer-details">
+                                <div class="detail-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>Hussain Sagar Lake, Hyderabad</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>Every Sunday, 7 AM - 10 AM</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-users"></i>
+                                    <span>20 volunteers needed</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span>3 hours per week</span>
+                                </div>
+                                
+                                <p>Join weekly lake cleanup drives to help keep Hyderabad's water bodies clean and plastic-free.</p>
+                                
+                                <div class="volunteer-requirements">
+                                    <h4>Requirements:</h4>
+                                    <ul class="requirements-list">
+                                        <li><i class="fas fa-check"></i> Physical ability for light work</li>
+                                        <li><i class="fas fa-check"></i> Comfortable working outdoors</li>
+                                        <li><i class="fas fa-check"></i> Willingness to get hands dirty</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="volunteer-footer">
+                                <span class="badge" style="background: var(--accent-teal-light); color: var(--accent-teal); padding: 4px 12px; border-radius: 12px; font-size: 12px;">
+                                    Environment
+                                </span>
+                                <button class="btn btn-primary apply-btn">
+                                    <i class="fas fa-handshake"></i>
+                                    Apply Now
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="volunteer-card" data-category="tech">
+                            <div class="volunteer-header">
+                                <h3>Digital Literacy Trainer</h3>
+                                <div class="volunteer-org">
+                                    <i class="fas fa-building"></i>
+                                    <span>Tech for Good Hyderabad</span>
+                                </div>
+                            </div>
+                            
+                            <div class="volunteer-details">
+                                <div class="detail-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>Multiple Locations, Hyderabad</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>Flexible timing</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-users"></i>
+                                    <span>10 volunteers needed</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span>4 hours per week</span>
+                                </div>
+                                
+                                <p>Teach basic computer skills and digital literacy to senior citizens and underprivileged communities.</p>
+                                
+                                <div class="volunteer-requirements">
+                                    <h4>Requirements:</h4>
+                                    <ul class="requirements-list">
+                                        <li><i class="fas fa-check"></i> Good computer knowledge</li>
+                                        <li><i class="fas fa-check"></i> Patience for teaching beginners</li>
+                                        <li><i class="fas fa-check"></i> Good communication skills</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="volunteer-footer">
+                                <span class="badge" style="background: var(--primary-blue-light); color: var(--primary-blue); padding: 4px 12px; border-radius: 12px; font-size: 12px;">
+                                    Tech for Good
+                                </span>
+                                <button class="btn btn-primary apply-btn">
+                                    <i class="fas fa-handshake"></i>
+                                    Apply Now
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Add event listeners to apply buttons
+                    container.querySelectorAll('.apply-btn').forEach(button => {
+                        button.addEventListener('click', function() {
+                            if (window.authManager && window.authManager.currentUser) {
+                                const card = this.closest('.volunteer-card');
+                                const title = card.querySelector('h3').textContent;
+                                if (window.app && window.app.applyForVolunteer) {
+                                    window.app.applyForVolunteer('sample-id');
+                                } else {
+                                    Helpers.showNotification('Applied for: ' + title, 'success');
+                                }
+                            } else {
+                                window.authManager.showAuthModal('login');
+                            }
+                        });
+                    });
+                }
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

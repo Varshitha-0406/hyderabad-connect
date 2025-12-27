@@ -1,0 +1,163 @@
+{
+  "categories": [
+    {
+      "id": "tech",
+      "name": "Technology",
+      "description": "Tech events, workshops, hackathons, and seminars",
+      "icon": "fas fa-laptop-code",
+      "color": "#4285f4",
+      "subcategories": [
+        "Hackathon",
+        "Workshop",
+        "Seminar",
+        "Conference",
+        "Competition",
+        "Webinar"
+      ]
+    },
+    {
+      "id": "cultural",
+      "name": "Cultural",
+      "description": "Music, dance, arts, and cultural festivals",
+      "icon": "fas fa-music",
+      "color": "#ea4335",
+      "subcategories": [
+        "Music Concert",
+        "Dance Performance",
+        "Art Exhibition",
+        "Drama",
+        "Literary Festival",
+        "Food Festival"
+      ]
+    },
+    {
+      "id": "sports",
+      "name": "Sports",
+      "description": "Sports competitions, tournaments, and fitness events",
+      "icon": "fas fa-running",
+      "color": "#34a853",
+      "subcategories": [
+        "Tournament",
+        "Marathon",
+        "Fitness Workshop",
+        "Sports Clinic",
+        "Adventure Sports",
+        "Inter-College"
+      ]
+    },
+    {
+      "id": "community",
+      "name": "Community Service",
+      "description": "Social service and community development events",
+      "icon": "fas fa-hands-helping",
+      "color": "#fbbc05",
+      "subcategories": [
+        "Clean-up Drive",
+        "Blood Donation",
+        "Food Distribution",
+        "Awareness Camp",
+        "Skill Development",
+        "Rural Outreach"
+      ]
+    },
+    {
+      "id": "volunteer",
+      "name": "Volunteering",
+      "description": "Volunteer opportunities and social work",
+      "icon": "fas fa-handshake",
+      "color": "#8e44ad",
+      "subcategories": [
+        "NGO Work",
+        "Teaching",
+        "Disaster Relief",
+        "Animal Care",
+        "Elderly Care",
+        "Environment"
+      ]
+    },
+    {
+      "id": "workshop",
+      "name": "Workshop",
+      "description": "Hands-on training and skill development sessions",
+      "icon": "fas fa-tools",
+      "color": "#00bcd4",
+      "subcategories": [
+        "Technical Workshop",
+        "Soft Skills",
+        "Creative Arts",
+        "Career Development",
+        "Entrepreneurship",
+        "Research"
+      ]
+    },
+    {
+      "id": "seminar",
+      "name": "Seminar",
+      "description": "Educational talks and knowledge sharing sessions",
+      "icon": "fas fa-chalkboard-teacher",
+      "color": "#ff9800",
+      "subcategories": [
+        "Guest Lecture",
+        "Panel Discussion",
+        "Research Seminar",
+        "Industry Talk",
+        "Alumni Talk",
+        "Career Guidance"
+      ]
+    },
+    {
+      "id": "conference",
+      "name": "Conference",
+      "description": "Professional conferences and symposiums",
+      "icon": "fas fa-users",
+      "color": "#9c27b0",
+      "subcategories": [
+        "Academic Conference",
+        "Industry Conference",
+        "Research Symposium",
+        "National Conference",
+        "International Conference",
+        "Student Conference"
+      ]
+    }
+  ],
+  "eventTypes": [
+    {
+      "id": "physical",
+      "name": "Physical Event",
+      "description": "In-person event at a physical location"
+    },
+    {
+      "id": "online",
+      "name": "Online Event",
+      "description": "Virtual event conducted online"
+    },
+    {
+      "id": "hybrid",
+      "name": "Hybrid Event",
+      "description": "Combination of physical and online participation"
+    }
+  ],
+  "audienceTypes": [
+    {
+      "id": "students",
+      "name": "Students Only",
+      "description": "Exclusively for students"
+    },
+    {
+      "id": "public",
+      "name": "General Public",
+      "description": "Open to everyone"
+    },
+    {
+      "id": "college",
+      "name": "College Specific",
+      "description": "For specific college students"
+    },
+    {
+      "id": "invite",
+      "name": "By Invitation",
+      "description": "Invitation only event"
+    }
+  ]
+}

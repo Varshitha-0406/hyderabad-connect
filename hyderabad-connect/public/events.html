@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <head>
+  <!-- Firebase SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+    import { getStorage } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-storage.js";
+    
+    // YOUR CONFIG HERE
+    const firebaseConfig = {
+      apiKey: "AIzaSyDCPEX3IGIed_EB11GkjR-xxtEoGE0bRec",
+      authDomain: "hyderabad-connect-178ff.firebaseapp.com",
+      projectId: "hyderabad-connect-178ff",
+      storageBucket: "hyderabad-connect-178ff.firebasestorage.app",
+      messagingSenderId: "186030514334",
+      appId: "1:186030514334:web:081871b9f45f0335149b8f"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+    
+    // Make available globally
+    window.firebaseApp = app;
+    window.firebaseAuth = auth;
+    window.firebaseDb = db;
+    window.firebaseStorage = storage;
+  </script>
+</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events - Hyderabad Connect</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <!-- Google Maps -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyYourGoogleMapsApiKeyHere&libraries=places,geometry&callback=initMap" async defer></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Configuration -->
+    <script src="../config/firebase-config.js" defer></script>
+    <script src="../config/google-maps-config.js" defer></script>
+    <script src="../config/constants.js" defer></script>
+    
+    <!-- Utilities -->
+    <script src="../utils/validators.js" defer></script>
+    <script src="../utils/helpers.js" defer></script>
+    <script src="../utils/formatters.js" defer></script>
+    
+    <!-- Core JavaScript -->
+    <script src="js/auth.js" defer></script>
+    <script src="js/events.js" defer></script>
+    <script src="js/map.js" defer></script>
+    <script src="js/calendar.js" defer></script>
+    <script src="js/app.js" defer></script>
+    
+    <style>
+        .events-page {
+            padding-top: 80px;
+        }
+        
+        .page-header {
+            margin-bottom: 40px;
+        }
+        
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .view-toggle button {
+            padding: 8px 20px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .view-toggle button.active {
+            background: #1a73e8;
+            color: white;
+            border-color: #1a73e8;
+        }
+        
+        .calendar-view {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #e0e0e0;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .calendar-day {
+            background: white;
+            padding: 15px;
+            min-height: 120px;
+            position: relative;
+        }
+        
+        .calendar-day-header {
+            background: #f8f9fa;
+            font-weight: 600;
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .day-number {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .day-event {
+            background: #e8f0fe;
+            padding: 4px 8px;
+            margin-bottom: 4px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .day-event:hover {
+            background: #d2e3fc;
+        }
+        
+        .empty-day {
+            background: #f8f9fa;
+        }
+        
+        .today {
+            background: #e8f5e9;
+        }
+        
+        .has-event::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            background: #1a73e8;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <div class="loading-spinner"></div>
+        <h2 style="color: white; margin: 0;">Loading Events...</h2>
+    </div>
+    
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-hands-helping"></i>
+                    <span>Hyderabad Connect</span>
+                </a>
+            </div>
+            
+            <button class="nav-toggle" id="navToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="nav-menu" id="navMenu">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="events.html" class="nav-link active">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Events</span>
+                </a>
+                <a href="volunteer.html" class="nav-link">
+                    <i class="fas fa-handshake"></i>
+                    <span>Volunteer</span>
+                </a>
+                <a href="dashboard.html" class="nav-link" id="dashboardLink" style="display: none;">
+                    <i class="fas fa-user"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="about.html" class="nav-link">
+                    <i class="fas fa-info-circle"></i>
+                    <span>About</span>
+                </a>
+                
+                <div class="nav-auth" id="navAuth">
+                    <button class="btn btn-outline btn-sm" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Login</span>
+                    </button>
+                    <button class="btn btn-primary btn-sm" id="signupBtn">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Sign Up</span>
+                    </button>
+                </div>
+                
+                <div class="nav-user" id="navUser" style="display: none;">
+                    <div class="user-dropdown">
+                        <button class="user-profile">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a href="dashboard.html" class="dropdown-item">
+                                <i class="fas fa-tachometer-alt"></i>
+                                Dashboard
+                            </a>
+                            <a href="dashboard.html?tab=profile" class="dropdown-item">
+                                <i class="fas fa-user-edit"></i>
+                                Profile
+                            </a>
+                            <a href="dashboard.html?tab=events" class="dropdown-item">
+                                <i class="fas fa-calendar-check"></i>
+                                My Events
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <button class="dropdown-item" id="logoutBtn">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="events-page">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>Events Calendar</h1>
+                <p>Discover and register for events across Hyderabad campuses and communities</p>
+                
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="createEventBtn">
+                        <i class="fas fa-plus"></i>
+                        Create Event
+                    </button>
+                    <button class="btn btn-outline" id="syncCalendarBtn">
+                        <i class="fas fa-calendar-plus"></i>
+                        Sync with Google Calendar
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Filters -->
+            <div class="filters-section">
+                <div class="filters-row">
+                    <div class="filter-group">
+                        <label for="categoryFilter">
+                            <i class="fas fa-tag"></i>
+                            Category
+                        </label>
+                        <select id="categoryFilter" class="filter-select">
+                            <option value="">All Categories</option>
+                            <option value="tech">Technology</option>
+                            <option value="cultural">Cultural</option>
+                            <option value="sports">Sports</option>
+                            <option value="community">Community Service</option>
+                            <option value="volunteer">Volunteering</option>
+                            <option value="workshop">Workshop</option>
+                            <option value="seminar">Seminar</option>
+                            <option value="conference">Conference</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="collegeFilter">
+                            <i class="fas fa-university"></i>
+                            College
+                        </label>
+                        <select id="collegeFilter" class="filter-select">
+                            <option value="">All Colleges</option>
+                            <option value="Osmania University">Osmania University</option>
+                            <option value="JNTU">JNTU Hyderabad</option>
+                            <option value="University of Hyderabad">University of Hyderabad</option>
+                            <option value="CBIT">CBIT</option>
+                            <option value="IIIT Hyderabad">IIIT Hyderabad</option>
+                            <option value="NIT Warangal">NIT Warangal</option>
+                            <option value="BITS Pilani">BITS Pilani</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="dateFilter">
+                            <i class="fas fa-calendar"></i>
+                            Date
+                        </label>
+                        <select id="dateFilter" class="filter-select">
+                            <option value="">All Dates</option>
+                            <option value="today">Today</option>
+                            <option value="tomorrow">Tomorrow</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                            <option value="upcoming">Upcoming</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="typeFilter">
+                            <i class="fas fa-globe"></i>
+                            Type
+                        </label>
+                        <select id="typeFilter" class="filter-select">
+                            <option value="">All Types</option>
+                            <option value="physical">Physical Event</option>
+                            <option value="online">Online Event</option>
+                            <option value="hybrid">Hybrid Event</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <button class="btn btn-outline" id="clearFilters">
+                            <i class="fas fa-times"></i>
+                            Clear Filters
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="eventSearch" placeholder="Search events by title, description, or tags...">
+                    <button class="btn btn-primary" id="searchBtn">Search</button>
+                </div>
+            </div>
+            
+            <!-- View Toggle -->
+            <div class="view-toggle">
+                <button class="active" data-view="list">
+                    <i class="fas fa-list"></i>
+                    List View
+                </button>
+                <button data-view="calendar">
+                    <i class="fas fa-calendar"></i>
+                    Calendar View
+                </button>
+                <button data-view="map">
+                    <i class="fas fa-map"></i>
+                    Map View
+                </button>
+            </div>
+            
+            <!-- List View -->
+            <div id="listView" class="view-content">
+                <div class="events-header">
+                    <h3 id="eventsCount">Loading events...</h3>
+                    <div class="sort-options">
+                        <label for="sortBy">Sort by:</label>
+                        <select id="sortBy" class="sort-select">
+                            <option value="date_asc">Date (Earliest First)</option>
+                            <option value="date_desc">Date (Latest First)</option>
+                            <option value="title_asc">Title (A-Z)</option>
+                            <option value="title_desc">Title (Z-A)</option>
+                            <option value="participants_desc">Most Popular</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="events-container">
+                    <div class="events-list" id="eventsList">
+                        <!-- Events will be loaded here -->
+                    </div>
+                    
+                    <div class="events-sidebar">
+                        <div class="sidebar-card">
+                            <h4>Upcoming Events</h4>
+                            <div class="upcoming-list" id="upcomingList">
+                                <!-- Upcoming events will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <div class="sidebar-card">
+                            <h4>Popular Categories</h4>
+                            <div class="categories-list" id="categoriesList">
+                                <!-- Categories will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <div class="sidebar-card">
+                            <h4>Subscribe to Updates</h4>
+                            <p>Get notified about new events in your college</p>
+                            <div class="subscribe-form">
+                                <input type="email" placeholder="Your email" id="subscribeEmail">
+                                <button class="btn btn-primary btn-block" id="subscribeBtn">
+                                    Subscribe
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pagination" id="pagination">
+                    <!-- Pagination will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- Calendar View -->
+            <div id="calendarView" class="view-content" style="display: none;">
+                <div class="calendar-view">
+                    <div class="calendar-header">
+                        <button class="btn btn-outline" id="prevMonth">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <h3 id="currentMonth">March 2024</h3>
+                        <button class="btn btn-outline" id="nextMonth">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="calendar-grid">
+                        <!-- Calendar days will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Map View -->
+            <div id="mapView" class="view-content" style="display: none;">
+                <div class="map-container-large">
+                    <div id="eventsMap"></div>
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #4285f4;"></span>
+                            <span>Technology</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #ea4335;"></span>
+                            <span>Cultural</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #34a853;"></span>
+                            <span>Sports</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #fbbc05;"></span>
+                            <span>Community</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #8e44ad;"></span>
+                            <span>Volunteer</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="map-events-list" id="mapEventsList">
+                    <!-- Events for map view will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-hands-helping"></i>
+                        <h3>Hyderabad Connect</h3>
+                    </div>
+                    <p class="footer-description">
+                        Bridging campuses and communities through events and volunteer opportunities in Hyderabad.
+                    </p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="events.html">Events</a></li>
+                        <li><a href="volunteer.html">Volunteer</a></li>
+                        <li><a href="dashboard.html">Dashboard</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Contact Us</h4>
+                    <ul class="contact-info">
+                        <li>
+                            <i class="fas fa-envelope"></i>
+                            <span>events@hyderabadconnect.com</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-phone"></i>
+                            <span>+91 98765 43210</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Hyderabad Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Modals -->
+    <div id="modalsContainer"></div>
+    
+    <!-- Scripts -->
+    <script>
+        // Hide loading screen when page is loaded
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loadingScreen').style.opacity = '0';
+                setTimeout(function() {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                }, 500);
+            }, 1000);
+        });
+        
+        // Mobile navigation toggle
+        document.getElementById('navToggle').addEventListener('click', function() {
+            document.getElementById('navMenu').classList.toggle('show');
+        });
+        
+        // View toggle functionality
+        document.querySelectorAll('.view-toggle button').forEach(button => {
+            button.addEventListener('click', function() {
+                // Update active button
+                document.querySelectorAll('.view-toggle button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Show selected view
+                const view = this.dataset.view;
+                document.querySelectorAll('.view-content').forEach(div => {
+                    div.style.display = 'none';
+                });
+                document.getElementById(view + 'View').style.display = 'block';
+            });
+        });
+    </script>
+</body>
+</html>

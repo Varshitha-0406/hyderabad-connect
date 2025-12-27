@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <head>
+  <!-- Firebase SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+    import { getStorage } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-storage.js";
+    
+    // YOUR CONFIG HERE
+    const firebaseConfig = {
+      apiKey: "AIzaSyDCPEX3IGIed_EB11GkjR-xxtEoGE0bRec",
+      authDomain: "hyderabad-connect-178ff.firebaseapp.com",
+      projectId: "hyderabad-connect-178ff",
+      storageBucket: "hyderabad-connect-178ff.firebasestorage.app",
+      messagingSenderId: "186030514334",
+      appId: "1:186030514334:web:081871b9f45f0335149b8f"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+    
+    // Make available globally
+    window.firebaseApp = app;
+    window.firebaseAuth = auth;
+    window.firebaseDb = db;
+    window.firebaseStorage = storage;
+  </script>
+</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Hyderabad Connect</title>
+    
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    <style>
+        .about-page {
+            padding-top: 70px;
+        }
+        
+        .about-hero {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-purple) 100%);
+            color: white;
+            padding: var(--space-3xl) 0;
+            text-align: center;
+        }
+        
+        .about-hero h1 {
+            color: white;
+            margin-bottom: var(--space-md);
+        }
+        
+        .about-hero p {
+            max-width: 600px;
+            margin: 0 auto;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .mission-section {
+            padding: var(--space-3xl) 0;
+            background: var(--bg-light);
+        }
+        
+        .mission-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-2xl);
+            align-items: center;
+        }
+        
+        .mission-text h2 {
+            margin-bottom: var(--space-lg);
+        }
+        
+        .mission-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-lg);
+            margin-top: var(--space-xl);
+        }
+        
+        .mission-stat {
+            text-align: center;
+        }
+        
+        .mission-stat-number {
+            display: block;
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-bottom: var(--space-xs);
+        }
+        
+        .mission-stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--gray-dark);
+        }
+        
+        .mission-image {
+            text-align: center;
+        }
+        
+        .mission-image img {
+            max-width: 100%;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .values-section {
+            padding: var(--space-3xl) 0;
+        }
+        
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-xl);
+            margin-top: var(--space-xl);
+        }
+        
+        .value-card {
+            text-align: center;
+            padding: var(--space-xl);
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-normal);
+        }
+        
+        .value-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .value-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-full);
+            background: var(--primary-blue-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-lg);
+            color: var(--primary-blue);
+            font-size: var(--font-size-2xl);
+        }
+        
+        .team-section {
+            padding: var(--space-3xl) 0;
+            background: var(--bg-light);
+        }
+        
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-xl);
+            margin-top: var(--space-xl);
+        }
+        
+        .team-member {
+            text-align: center;
+            padding: var(--space-xl);
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .member-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: var(--radius-full);
+            background: var(--primary-blue-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-md);
+            color: var(--primary-blue);
+            font-size: var(--font-size-3xl);
+        }
+        
+        .member-name {
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+        }
+        
+        .member-role {
+            color: var(--primary-blue);
+            font-size: var(--font-size-sm);
+            margin-bottom: var(--space-md);
+        }
+        
+        .colleges-section {
+            padding: var(--space-3xl) 0;
+        }
+        
+        .colleges-logos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: var(--space-2xl);
+            margin-top: var(--space-xl);
+        }
+        
+        .college-logo {
+            width: 120px;
+            height: 120px;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            padding: var(--space-lg);
+        }
+        
+        .college-logo img {
+            max-width: 100%;
+            max-height: 100%;
+        }
+        
+        .cta-section {
+            padding: var(--space-3xl) 0;
+            background: linear-gradient(135deg, var(--secondary-green) 0%, var(--accent-teal) 100%);
+            color: white;
+            text-align: center;
+        }
+        
+        .cta-section h2 {
+            color: white;
+            margin-bottom: var(--space-md);
+        }
+        
+        .cta-section p {
+            max-width: 600px;
+            margin: 0 auto var(--space-xl);
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        @media (max-width: 768px) {
+            .mission-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .mission-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-hands-helping"></i>
+                    <span>Hyderabad Connect</span>
+                </a>
+            </div>
+            
+            <button class="nav-toggle" id="navToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="nav-menu" id="navMenu">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="events.html" class="nav-link">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Events</span>
+                </a>
+                <a href="volunteer.html" class="nav-link">
+                    <i class="fas fa-handshake"></i>
+                    <span>Volunteer</span>
+                </a>
+                <a href="dashboard.html" class="nav-link" id="dashboardLink" style="display: none;">
+                    <i class="fas fa-user"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="about.html" class="nav-link active">
+                    <i class="fas fa-info-circle"></i>
+                    <span>About</span>
+                </a>
+                <a href="contact.html" class="nav-link">
+                    <i class="fas fa-envelope"></i>
+                    <span>Contact</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="about-page">
+        <!-- Hero Section -->
+        <section class="about-hero">
+            <div class="container">
+                <h1>About Hyderabad Connect</h1>
+                <p>Bridging campuses and communities through meaningful events and volunteer opportunities in Hyderabad</p>
+            </div>
+        </section>
+        
+        <!-- Mission & Vision -->
+        <section class="mission-section">
+            <div class="container">
+                <div class="mission-content">
+                    <div class="mission-text">
+                        <h2>Our Mission</h2>
+                        <p>To create a unified platform that connects students, educational institutions, and communities across Hyderabad, fostering collaboration, civic engagement, and social impact through events and volunteer work.</p>
+                        
+                        <h2 class="mt-4">Our Vision</h2>
+                        <p>To transform Hyderabad into a hub of collaborative innovation where every student and community member can easily discover, participate in, and contribute to meaningful events and social causes.</p>
+                        
+                        <div class="mission-stats">
+                            <div class="mission-stat">
+                                <span class="mission-stat-number">12</span>
+                                <span class="mission-stat-label">Partner Colleges</span>
+                            </div>
+                            <div class="mission-stat">
+                                <span class="mission-stat-number">10+</span>
+                                <span class="mission-stat-label">Active Users</span>
+                            </div>
+                            <div class="mission-stat">
+                                <span class="mission-stat-number">200+</span>
+                                <span class="mission-stat-label">Events Listed</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mission-image">
+                        <img src="logo.jpeg" 
+                             alt="Hyderabad Connect Mission" style="max-width: 100%; border-radius: var(--radius-lg);">
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Our Values -->
+        <section class="values-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Our Core Values</h2>
+                    <p>Guiding principles that define our approach to community building</p>
+                </div>
+                
+                <div class="values-grid">
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3>Community First</h3>
+                        <p>We prioritize community needs and work collaboratively to address local challenges through collective action.</p>
+                    </div>
+                    
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <h3>Collaboration</h3>
+                        <p>We believe in the power of partnerships between colleges, NGOs, and community organizations.</p>
+                    </div>
+                    
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <h3>Innovation</h3>
+                        <p>We leverage technology to create seamless connections and innovative solutions for community engagement.</p>
+                    </div>
+                    
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <h3>Impact</h3>
+                        <p>We measure success by the tangible positive impact created in Hyderabad's communities.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Our Team -->
+        <section class="team-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Meet Our Team</h2>
+                    <p>Passionate individuals working to connect Hyderabad</p>
+                </div>
+                    <div class="team-member">
+                        <div class="member-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-name">Varshitha Manduri</div>
+                        <div class="member-role">Team Lead</div>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-name">Nidumolu Veda Samhita</div>
+                        <div class="member-role">Team member</div>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-name">Srihitha Maineni</div>
+                        <div class="member-role">Team member</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Partner Colleges -->
+        <section class="colleges-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Partner Colleges & Institutions</h2>
+                    <p>Working together with Hyderabad's leading educational institutions</p>
+                </div>
+                
+                <div class="colleges-logos">
+                    <div class="college-logo">
+                        <i class="fas fa-university fa-3x" style="color: var(--primary-blue);"></i>
+                    </div>
+                    <div class="college-logo">
+                        <i class="fas fa-graduation-cap fa-3x" style="color: var(--primary-blue);"></i>
+                    </div>
+                    <div class="college-logo">
+                        <i class="fas fa-school fa-3x" style="color: var(--primary-blue);"></i>
+                    </div>
+                    <div class="college-logo">
+                        <i class="fas fa-building fa-3x" style="color: var(--primary-blue);"></i>
+                    </div>
+                    <div class="college-logo">
+                        <i class="fas fa-laptop-code fa-3x" style="color: var(--primary-blue);"></i>
+                    </div>
+                    <div class="college-logo">
+                        <i class="fas fa-flask fa-3x" style="color: var(--primary-blue);"></i>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <p>Osmania University • JNTU Hyderabad • University of Hyderabad • CBIT • IIIT Hyderabad • NIT Warangal • BITS Pilani • And many more...</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- CTA Section -->
+        <section class="cta-section">
+            <div class="container">
+                <h2>Join the Movement</h2>
+                <p>Be part of Hyderabad's largest platform for campus-community collaboration. Whether you're a student, college, NGO, or community member, there's a place for you here.</p>
+                
+                <div class="cta-buttons">
+                    <a href="events.html" class="btn btn-accent btn-lg">
+                        <i class="fas fa-calendar-alt"></i>
+                        Browse Events
+                    </a>
+                    <a href="volunteer.html" class="btn btn-outline btn-lg" style="color: white; border-color: white; margin-left: var(--space-md);">
+                        <i class="fas fa-handshake"></i>
+                        Volunteer Now
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-hands-helping"></i>
+                        <h3>Hyderabad Connect</h3>
+                    </div>
+                    <p class="footer-description">
+                        Connecting campuses and communities for a better Hyderabad.
+                    </p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="events.html">Events</a></li>
+                        <li><a href="volunteer.html">Volunteer</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Legal</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                        <li><a href="#">Community Guidelines</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <ul class="contact-info">
+                        <li>
+                            <i class="fas fa-envelope"></i>
+                            <span>hello@hyderabadconnect.com</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-phone"></i>
+                            <span>+91 98765 43210</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Hyderabad, Telangana, India</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Hyderabad Connect. All rights reserved.</p>
+                <div class="social-links">
+                    <a href="#" class="social-link">
+                        <i class="fab fa-facebook"></i>
+                    </a>
+                    <a href="#" class="social-link">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="social-link">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="social-link">
+                        <i class="fab fa-linkedin"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Scripts -->
+    <script>
+        // Mobile navigation toggle
+        document.getElementById('navToggle').addEventListener('click', function() {
+            document.getElementById('navMenu').classList.toggle('show');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Event Card</title>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- Handlebars -->
+  <script src="https://cdn.jsdelivr.net/npm/handlebars@latest/dist/handlebars.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+
+    .event-card {
+      width: 350px;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      margin: auto;
+    }
+
+    .event-image img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+
+    .event-image-placeholder {
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+      color: #fff;
+    }
+
+    .event-category-badge,
+    .event-status-badge {
+      position: absolute;
+      top: 10px;
+      padding: 5px 10px;
+      color: #fff;
+      font-size: 12px;
+      border-radius: 20px;
+    }
+
+    .event-category-badge {
+      left: 10px;
+    }
+
+    .event-status-badge {
+      right: 10px;
+      background: green;
+    }
+
+    .event-content {
+      padding: 15px;
+    }
+
+    .event-date-time {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .event-title {
+      margin: 5px 0;
+    }
+
+    .event-details p {
+      font-size: 14px;
+      margin: 4px 0;
+    }
+
+    .event-description {
+      font-size: 14px;
+      margin: 10px 0;
+    }
+
+    .event-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      padding: 8px 10px;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: #007bff;
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      border: 1px solid #007bff;
+      color: #007bff;
+    }
+
+    .btn-icon {
+      background: #eee;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="events-container"></div>
+
+<!-- HANDLEBARS TEMPLATE -->
+<script id="event-template" type="text/x-handlebars-template">
+  <div class="event-card" data-event-id="{{id}}" data-category="{{category}}">
+    <div class="event-image" style="position: relative">
+      {{#if imageUrl}}
+        <img src="{{imageUrl}}" alt="{{title}}">
+      {{else}}
+        <div class="event-image-placeholder" style="background: {{categoryColor}}">
+          <i class="{{categoryIcon}}"></i>
+        </div>
+      {{/if}}
+
+      <span class="event-category-badge" style="background: {{categoryColor}}">
+        {{categoryName}}
+      </span>
+
+      {{#if status}}
+        <span class="event-status-badge status-{{status}}">
+          {{statusText}}
+        </span>
+      {{/if}}
+    </div>
+
+    <div class="event-content">
+      <div class="event-date-time">
+        <i class="far fa-calendar"></i> {{displayDate}}
+        &nbsp;&nbsp;
+        <i class="far fa-clock"></i> {{displayTime}}
+      </div>
+
+      <h3 class="event-title">{{title}}</h3>
+
+      <div class="event-details">
+        <p><i class="fas fa-map-marker-alt"></i> {{displayLocation}}</p>
+        <p><i class="fas fa-university"></i> {{college}}</p>
+        <p><i class="fas fa-users"></i> {{participantsText}}</p>
+      </div>
+
+      <p class="event-description">{{shortDescription}}</p>
+
+      <div class="event-actions">
+        <button class="btn btn-primary btn-register" data-event-id="{{id}}">
+          <i class="fas fa-user-plus"></i> Register
+        </button>
+
+        <button class="btn btn-outline"
+          onclick="window.location.href='event-detail.html?id={{id}}'">
+          <i class="fas fa-info-circle"></i> Details
+        </button>
+
+        <button class="btn btn-icon">
+          <i class="fas fa-share-alt"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</script>
+
+<script>
+  // SAMPLE DATA
+  const eventData = {
+    id: 1,
+    category: "tech",
+    categoryName: "Technology",
+    categoryColor: "#ff5733",
+    categoryIcon: "fas fa-laptop-code",
+    status: "upcoming",
+    statusText: "Upcoming",
+    imageUrl: "",
+    title: "Hackathon 2025",
+    displayDate: "20 Jan 2025",
+    displayTime: "10:00 AM",
+    displayLocation: "Hyderabad",
+    college: "JNTU Hyderabad",
+    participantsText: "150 Participants",
+    shortDescription: "A 24-hour coding hackathon for innovators."
+  };
+
+  // RENDER TEMPLATE
+  const source = document.getElementById("event-template").innerHTML;
+  const template = Handlebars.compile(source);
+  const html = template(eventData);
+  document.getElementById("events-container").innerHTML = html;
+
+  // REGISTER BUTTON ACTION
+  document.addEventListener("click", e => {
+    if (e.target.closest(".btn-register")) {
+      const id = e.target.closest(".btn-register").dataset.eventId;
+      alert("Registered for event ID: " + id);
+    }
+  });
+</script>
+
+</body>
+</html>

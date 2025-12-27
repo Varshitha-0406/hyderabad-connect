@@ -1,0 +1,153 @@
+[
+  {
+    "id": "ou",
+    "name": "Osmania University",
+    "abbreviation": "OU",
+    "location": "Hyderabad",
+    "established": 1918,
+    "type": "public",
+    "website": "https://www.osmania.ac.in",
+    "coordinates": {
+      "lat": 17.4126,
+      "lng": 78.5278
+    },
+    "departments": [
+      "Engineering",
+      "Science",
+      "Arts",
+      "Commerce",
+      "Law",
+      "Education"
+    ],
+    "studentCount": 300000,
+    "campusSize": "1500 acres"
+  },
+  {
+    "id": "jntuh",
+    "name": "JNTU Hyderabad",
+    "abbreviation": "JNTU",
+    "location": "Hyderabad",
+    "established": 1972,
+    "type": "public",
+    "website": "https://www.jntuh.ac.in",
+    "coordinates": {
+      "lat": 17.4833,
+      "lng": 78.3333
+    },
+    "departments": [
+      "Engineering",
+      "Pharmacy",
+      "Management",
+      "Science"
+    ],
+    "studentCount": 150000,
+    "campusSize": "197 acres"
+  },
+  {
+    "id": "uoh",
+    "name": "University of Hyderabad",
+    "abbreviation": "UoH",
+    "location": "Hyderabad",
+    "established": 1974,
+    "type": "central",
+    "website": "https://www.uohyd.ac.in",
+    "coordinates": {
+      "lat": 17.4590,
+      "lng": 78.3420
+    },
+    "departments": [
+      "Science",
+      "Social Sciences",
+      "Arts",
+      "Management",
+      "Engineering"
+    ],
+    "studentCount": 5000,
+    "campusSize": "2300 acres"
+  },
+  {
+    "id": "cbit",
+    "name": "Chaitanya Bharathi Institute of Technology",
+    "abbreviation": "CBIT",
+    "location": "Hyderabad",
+    "established": 1979,
+    "type": "private",
+    "website": "https://www.cbit.ac.in",
+    "coordinates": {
+      "lat": 17.4452,
+      "lng": 78.3494
+    },
+    "departments": [
+      "Computer Science",
+      "Electronics",
+      "Mechanical",
+      "Civil",
+      "Chemical"
+    ],
+    "studentCount": 6000,
+    "campusSize": "100 acres"
+  },
+  {
+    "id": "iiith",
+    "name": "IIIT Hyderabad",
+    "abbreviation": "IIITH",
+    "location": "Hyderabad",
+    "established": 1998,
+    "type": "public-private",
+    "website": "https://www.iiit.ac.in",
+    "coordinates": {
+      "lat": 17.4446,
+      "lng": 78.3491
+    },
+    "departments": [
+      "Computer Science",
+      "Electronics",
+      "Computational Linguistics",
+      "Humanities"
+    ],
+    "studentCount": 2000,
+    "campusSize": "66 acres"
+  },
+  {
+    "id": "nitw",
+    "name": "NIT Warangal",
+    "abbreviation": "NITW",
+    "location": "Warangal",
+    "established": 1959,
+    "type": "national",
+    "website": "https://www.nitw.ac.in",
+    "coordinates": {
+      "lat": 17.9868,
+      "lng": 79.5431
+    },
+    "departments": [
+      "Engineering",
+      "Science",
+      "Management",
+      "Humanities"
+    ],
+    "studentCount": 7000,
+    "campusSize": "250 acres"
+  },
+  {
+    "id": "bits-hyd",
+    "name": "BITS Pilani Hyderabad",
+    "abbreviation": "BITS",
+    "location": "Hyderabad",
+    "established": 2008,
+    "type": "private",
+    "website": "https://www.bits-pilani.ac.in/hyderabad",
+    "coordinates": {
+      "lat": 17.5449,
+      "lng": 78.5718
+    },
+    "departments": [
+      "Engineering",
+      "Pharmacy",
+      "Science",
+      "Management"
+    ],
+    "studentCount": 4000,
+    "campusSize": "200 acres"
+  }
+]

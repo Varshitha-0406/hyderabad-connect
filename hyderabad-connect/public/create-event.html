@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <head>
+  <!-- Firebase SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+    import { getStorage } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-storage.js";
+    
+    // YOUR CONFIG HERE
+    const firebaseConfig = {
+      apiKey: "AIzaSyDCPEX3IGIed_EB11GkjR-xxtEoGE0bRec",
+      authDomain: "hyderabad-connect-178ff.firebaseapp.com",
+      projectId: "hyderabad-connect-178ff",
+      storageBucket: "hyderabad-connect-178ff.firebasestorage.app",
+      messagingSenderId: "186030514334",
+      appId: "1:186030514334:web:081871b9f45f0335149b8f"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+    
+    // Make available globally
+    window.firebaseApp = app;
+    window.firebaseAuth = auth;
+    window.firebaseDb = db;
+    window.firebaseStorage = storage;
+  </script>
+</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Event - Hyderabad Connect</title>
+    
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    <script src="../config/firebase-config.js" defer></script>
+    <script src="../config/google-maps-config.js" defer></script>
+    <script src="../config/constants.js" defer></script>
+    
+    <script src="../utils/validators.js" defer></script>
+    <script src="../utils/helpers.js" defer></script>
+    <script src="../utils/formatters.js" defer></script>
+    
+    <script src="js/auth.js" defer></script>
+    <script src="js/events.js" defer></script>
+    <script src="js/app.js" defer></script>
+    
+    <style>
+        .create-event-page {
+            padding-top: 100px;
+            background: var(--bg-light);
+            min-height: 100vh;
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: var(--space-2xl);
+            padding: var(--space-xl) 0;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-teal) 100%);
+            color: white;
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        }
+        
+        .page-header h1 {
+            color: white;
+            margin-bottom: var(--space-sm);
+        }
+        
+        .page-header p {
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .create-event-form {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: var(--space-2xl);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .form-section {
+            margin-bottom: var(--space-2xl);
+            padding-bottom: var(--space-xl);
+            border-bottom: 1px solid var(--gray-light);
+        }
+        
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .form-section-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-xl);
+            color: var(--primary-blue);
+        }
+        
+        .form-section-header i {
+            font-size: var(--font-size-lg);
+        }
+        
+        .form-section-header h2 {
+            margin: 0;
+            font-size: var(--font-size-xl);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-lg);
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-group-full {
+            grid-column: 1 / -1;
+        }
+        
+        .image-upload-container {
+            border: 2px dashed var(--gray-light);
+            border-radius: var(--radius-lg);
+            padding: var(--space-2xl);
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .image-upload-container:hover {
+            border-color: var(--primary-blue);
+            background: var(--primary-blue-light);
+        }
+        
+        .image-upload-icon {
+            font-size: var(--font-size-3xl);
+            color: var(--gray);
+            margin-bottom: var(--space-md);
+        }
+        
+        .image-upload-text h4 {
+            margin-bottom: var(--space-xs);
+        }
+        
+        .image-upload-text p {
+            color: var(--gray-dark);
+            font-size: var(--font-size-sm);
+            margin-bottom: var(--space-md);
+        }
+        
+        .image-preview {
+            display: none;
+            margin-top: var(--space-md);
+            text-align: center;
+        }
+        
+        .image-preview img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: var(--radius-md);
+        }
+        
+        .tags-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+            padding: var(--space-md);
+            border: 1px solid var(--gray-light);
+            border-radius: var(--radius-md);
+            min-height: 100px;
+        }
+        
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: var(--space-xs) var(--space-md);
+            background: var(--primary-blue-light);
+            color: var(--primary-blue);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-sm);
+        }
+        
+        .tag-remove {
+            background: none;
+            border: none;
+            color: var(--primary-blue);
+            cursor: pointer;
+            padding: 0;
+            font-size: var(--font-size-sm);
+        }
+        
+        .tag-input {
+            border: none;
+            outline: none;
+            flex: 1;
+            min-width: 100px;
+            padding: var(--space-xs);
+        }
+        
+        .requirements-list {
+            list-style: none;
+        }
+        
+        .requirement-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-sm);
+        }
+        
+        .requirement-item input {
+            flex: 1;
+        }
+        
+        .add-requirement {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            color: var(--primary-blue);
+            cursor: pointer;
+            margin-top: var(--space-md);
+        }
+        
+        .map-preview {
+            height: 200px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-top: var(--space-md);
+            border: 1px solid var(--gray-light);
+        }
+        
+        .location-search {
+            position: relative;
+        }
+        
+        .location-search input {
+            padding-right: 40px;
+        }
+        
+        .location-search-btn {
+            position: absolute;
+            right: var(--space-sm);
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--primary-blue);
+            cursor: pointer;
+            padding: var(--space-xs);
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--space-md);
+            margin-top: var(--space-xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--gray-light);
+        }
+        
+        .draft-btn {
+            background: var(--gray-light);
+            color: var(--gray-dark);
+            border: none;
+        }
+        
+        .draft-btn:hover {
+            background: var(--gray);
+            color: var(--white);
+        }
+        
+        .form-stepper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: var(--space-2xl);
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-lg);
+            color: var(--gray);
+            position: relative;
+        }
+        
+        .step.active {
+            color: var(--primary-blue);
+            font-weight: 500;
+        }
+        
+        .step.completed {
+            color: var(--secondary-green);
+        }
+        
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--gray-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+        }
+        
+        .step.active .step-number {
+            background: var(--primary-blue);
+            color: white;
+        }
+        
+        .step.completed .step-number {
+            background: var(--secondary-green);
+            color: white;
+        }
+        
+        .step-connector {
+            width: 50px;
+            height: 2px;
+            background: var(--gray-light);
+        }
+        
+        .step.completed .step-connector {
+            background: var(--secondary-green);
+        }
+        
+        .step-form {
+            display: none;
+        }
+        
+        .step-form.active {
+            display: block;
+        }
+        
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: var(--space-xl);
+        }
+        
+        .help-text {
+            font-size: var(--font-size-sm);
+            color: var(--gray);
+            margin-top: var(--space-xs);
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <div class="loading-spinner"></div>
+        <h2 style="color: white; margin: 0;">Loading Event Creator...</h2>
+    </div>
+    
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-hands-helping"></i>
+                    <span>Hyderabad Connect</span>
+                </a>
+            </div>
+            
+            <button class="nav-toggle" id="navToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="nav-menu" id="navMenu">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="events.html" class="nav-link">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Events</span>
+                </a>
+                <a href="volunteer.html" class="nav-link">
+                    <i class="fas fa-handshake"></i>
+                    <span>Volunteer</span>
+                </a>
+                <a href="dashboard.html" class="nav-link" id="dashboardLink" style="display: none;">
+                    <i class="fas fa-user"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="about.html" class="nav-link">
+                    <i class="fas fa-info-circle"></i>
+                    <span>About</span>
+                </a>
+                
+                <div class="nav-auth" id="navAuth">
+                    <button class="btn btn-outline btn-sm" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Login</span>
+                    </button>
+                    <button class="btn btn-primary btn-sm" id="signupBtn">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Sign Up</span>
+                    </button>
+                </div>
+                
+                <div class="nav-user" id="navUser" style="display: none;">
+                    <div class="user-dropdown">
+                        <button class="user-profile">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a href="dashboard.html" class="dropdown-item">
+                                <i class="fas fa-tachometer-alt"></i>
+                                Dashboard
+                            </a>
+                            <a href="dashboard.html?tab=profile" class="dropdown-item">
+                                <i class="fas fa-user-edit"></i>
+                                Profile
+                            </a>
+                            <a href="create-event.html" class="dropdown-item">
+                                <i class="fas fa-plus-circle"></i>
+                                Create Event
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <button class="dropdown-item" id="logoutBtn">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="create-event-page">
+        <div class="container">
+            <div class="page-header">
+                <h1>Create New Event</h1>
+                <p>Share your event with Hyderabad's student and community network. Fill in the details below to get started.</p>
+            </div>
+            
+            <!-- Form Stepper -->
+            <div class="form-stepper">
+                <div class="step active" data-step="1">
+                    <div class="step-number">1</div>
+                    <span>Basic Info</span>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step" data-step="2">
+                    <div class="step-number">2</div>
+                    <span>Details</span>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step" data-step="3">
+                    <div class="step-number">3</div>
+                    <span>Location</span>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step" data-step="4">
+                    <div class="step-number">4</div>
+                    <span>Review</span>
+                </div>
+            </div>
+            
+            <!-- Multi-Step Form -->
+            <form id="multiStepEventForm" class="create-event-form">
+                <!-- Step 1: Basic Information -->
+                <div class="step-form active" id="step1">
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <i class="fas fa-info-circle"></i>
+                            <h2>Basic Information</h2>
+                        </div>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Event Title *</label>
+                                <input type="text" class="form-control" id="eventTitle" 
+                                       placeholder="Enter event title" required>
+                                <span class="help-text">Make it descriptive and engaging</span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Category *</label>
+                                <select class="form-select" id="eventCategory" required>
+                                    <option value="">Select category</option>
+                                    <option value="tech">Technology</option>
+                                    <option value="cultural">Cultural</option>
+                                    <option value="sports">Sports</option>
+                                    <option value="community">Community Service</option>
+                                    <option value="volunteer">Volunteering</option>
+                                    <option value="workshop">Workshop</option>
+                                    <option value="seminar">Seminar</option>
+                                    <option value="conference">Conference</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group-full">
+                                <label class="form-label">Event Description *</label>
+                                <textarea class="form-control" id="eventDescription" 
+                                          placeholder="Describe your event in detail..." rows="5" required></textarea>
+                                <span class="help-text">Include what attendees will learn or experience</span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">College/Organization *</label>
+                                <select class="form-select" id="eventCollege" required>
+                                    <option value="">Select college</option>
+                                    <option value="Osmania University">Osmania University</option>
+                                    <option value="JNTU Hyderabad">JNTU Hyderabad</option>
+                                    <option value="University of Hyderabad">University of Hyderabad</option>
+                                    <option value="CBIT">CBIT</option>
+                                    <option value="IIIT Hyderabad">IIIT Hyderabad</option>
+                                    <option value="NIT Warangal">NIT Warangal</option>
+                                    <option value="BITS Pilani">BITS Pilani</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Event Type *</label>
+                                <select class="form-select" id="eventType" required>
+                                    <option value="physical">Physical Event</option>
+                                    <option value="online">Online Event</option>
+                                    <option value="hybrid">Hybrid Event</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="navigation-buttons">
+                        <div></div> <!-- Empty div for spacing -->
+                        <button type="button" class="btn btn-primary" onclick="nextStep(2)">
+                            Next: Event Details <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 2: Event Details -->
+                <div class="step-form" id="step2">
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <i class="fas fa-calendar-alt"></i>
+                            <h2>Event Details</h2>
+                        </div>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Start Date *</label>
+                                <input type="date" class="form-control" id="eventStartDate" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Start Time *</label>
+                                <input type="time" class="form-control" id="eventStartTime" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="eventEndDate">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">End Time</label>
+                                <input type="time" class="form-control" id="eventEndTime">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Maximum Participants</label>
+                                <input type="number" class="form-control" id="eventMaxParticipants" 
+                                       placeholder="Leave empty for unlimited" min="1">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Registration Fee (₹)</label>
+                                <input type="number" class="form-control" id="eventFee" 
+                                       placeholder="0 for free event" min="0" step="50">
+                            </div>
+                            
+                            <div class="form-group-full">
+                                <label class="form-label">Tags</label>
+                                <div class="tags-input" id="tagsContainer">
+                                    <input type="text" class="tag-input" id="tagInput" 
+                                           placeholder="Type a tag and press Enter">
+                                </div>
+                                <span class="help-text">Press Enter to add tags. Click × to remove.</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <i class="fas fa-clipboard-list"></i>
+                            <h2>Requirements & Contact</h2>
+                        </div>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Requirements</label>
+                                <div id="requirementsList">
+                                    <div class="requirement-item">
+                                        <input type="text" class="form-control" placeholder="e.g., Bring laptop">
+                                    </div>
+                                </div>
+                                <div class="add-requirement" onclick="addRequirement()">
+                                    <i class="fas fa-plus"></i>
+                                    <span>Add requirement</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Contact Email *</label>
+                                <input type="email" class="form-control" id="eventContactEmail" 
+                                       placeholder="organizer@college.edu" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Contact Phone</label>
+                                <input type="tel" class="form-control" id="eventContactPhone" 
+                                       placeholder="9876543210">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Website/Registration Link</label>
+                                <input type="url" class="form-control" id="eventWebsite" 
+                                       placeholder="https://example.com">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="navigation-buttons">
+                        <button type="button" class="btn btn-outline" onclick="prevStep(1)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(3)">
+                            Next: Location <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Location -->
+                <div class="step-form" id="step3">
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <h2>Location Details</h2>
+                        </div>
+                        
+                        <div class="form-grid">
+                            <div class="form-group-full">
+                                <label class="form-label">Venue/Location Name *</label>
+                                <input type="text" class="form-control" id="eventVenue" 
+                                       placeholder="e.g., JNTU Auditorium or Zoom Meeting" required>
+                            </div>
+                            
+                            <div class="form-group-full">
+                                <label class="form-label">Address</label>
+                                <div class="location-search">
+                                    <input type="text" class="form-control" id="eventAddress" 
+                                           placeholder="Search for address or enter manually">
+                                    <button type="button" class="location-search-btn" onclick="searchLocation()">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group-full">
+                                <div class="map-preview" id="locationMap">
+                                    <!-- Map will be loaded here -->
+                                    <div class="text-center" style="padding: 60px 20px; color: var(--gray);">
+                                        <i class="fas fa-map fa-3x mb-3"></i>
+                                        <p>Map preview will appear here</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">City</label>
+                                <input type="text" class="form-control" id="eventCity" 
+                                       placeholder="Hyderabad" value="Hyderabad" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">State</label>
+                                <input type="text" class="form-control" id="eventState" 
+                                       placeholder="Telangana" value="Telangana" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Pin Code</label>
+                                <input type="text" class="form-control" id="eventPinCode" 
+                                       placeholder="500001">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Online Meeting Link</label>
+                                <input type="url" class="form-control" id="eventMeetingLink" 
+                                       placeholder="https://meet.google.com/xxx-yyyy-zzz">
+                                <span class="help-text">For online/hybrid events only</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="navigation-buttons">
+                        <button type="button" class="btn btn-outline" onclick="prevStep(2)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(4)">
+                            Next: Review <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 4: Review & Submit -->
+                <div class="step-form" id="step4">
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <i class="fas fa-check-circle"></i>
+                            <h2>Review & Submit</h2>
+                        </div>
+                        
+                        <div class="review-section">
+                            <h3 class="mb-3">Event Summary</h3>
+                            
+                            <div class="review-grid">
+                                <div class="review-item">
+                                    <strong>Event Title:</strong>
+                                    <span id="reviewTitle">-</span>
+                                </div>
+                                <div class="review-item">
+                                    <strong>Category:</strong>
+                                    <span id="reviewCategory">-</span>
+                                </div>
+                                <div class="review-item">
+                                    <strong>College:</strong>
+                                    <span id="reviewCollege">-</span>
+                                </div>
+                                <div class="review-item">
+                                    <strong>Event Type:</strong>
+                                    <span id="reviewType">-</span>
+                                </div>
+                                <div class="review-item">
+                                    <strong>Date & Time:</strong>
+                                    <span id="reviewDateTime">-</span>
+                                </div>
+                                <div class="review-item">
+                                    <strong>Venue:</strong>
+                                    <span id="reviewVenue">-</span>
+                                </div>
+                                <div class="review-item">
+                                    <strong>Max Participants:</strong>
+                                    <span id="reviewMaxParticipants">-</span>
+                                </div>
+                                <div class="review-item">
+                                    <strong>Registration Fee:</strong>
+                                    <span id="reviewFee">-</span>
+                                </div>
+                                <div class="review-item">
+                                    <strong>Contact Email:</strong>
+                                    <span id="reviewContactEmail">-</span>
+                                </div>
+                                <div class="review-item">
+                                    <strong>Description:</strong>
+                                    <p id="reviewDescription" class="mt-1">-</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section mt-4">
+                            <div class="form-section-header">
+                                <i class="fas fa-image"></i>
+                                <h2>Event Image (Optional)</h2>
+                            </div>
+                            
+                            <div class="form-group-full">
+                                <div class="image-upload-container" onclick="document.getElementById('imageUpload').click()">
+                                    <div class="image-upload-icon">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                    </div>
+                                    <div class="image-upload-text">
+                                        <h4>Upload Event Image</h4>
+                                        <p>Click to browse or drag and drop</p>
+                                        <p class="font-sm">Recommended: 1200×600 pixels, JPG or PNG</p>
+                                    </div>
+                                    <input type="file" id="imageUpload" accept="image/*" style="display: none;" 
+                                           onchange="previewImage(event)">
+                                </div>
+                                
+                                <div class="image-preview" id="imagePreview">
+                                    <img id="previewImage" src="" alt="Preview">
+                                    <button type="button" class="btn btn-outline btn-sm mt-2" onclick="removeImage()">
+                                        <i class="fas fa-times"></i> Remove Image
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section mt-4">
+                            <div class="form-section-header">
+                                <i class="fas fa-shield-alt"></i>
+                                <h2>Terms & Conditions</h2>
+                            </div>
+                            
+                            <div class="form-group-full">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="eventTerms" required>
+                                    <span>I agree to the <a href="#" target="_blank">Event Guidelines</a> and confirm that all information provided is accurate.</span>
+                                </label>
+                                <label class="checkbox-label mt-2">
+                                    <input type="checkbox" id="eventNotifications">
+                                    <span>Send me notifications about this event (registrations, updates, etc.)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="prevStep(3)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="btn draft-btn" onclick="saveAsDraft()">
+                            <i class="fas fa-save"></i> Save as Draft
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Publish Event
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-hands-helping"></i>
+                        <h3>Hyderabad Connect</h3>
+                    </div>
+                    <p class="footer-description">
+                        Create and share events with Hyderabad's vibrant community.
+                    </p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Need Help?</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Event Creation Guide</a></li>
+                        <li><a href="#">Best Practices</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="contact.html">Contact Support</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Hyderabad Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Modals -->
+    <div id="modalsContainer"></div>
+    
+    <!-- Scripts -->
+    <script>
+        // Hide loading screen
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loadingScreen').style.opacity = '0';
+                setTimeout(function() {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                }, 500);
+                
+                // Check if user is logged in
+                if (!window.authManager || !window.authManager.currentUser) {
+                    window.location.href = 'index.html?auth=login';
+                    return;
+                }
+                
+                // Initialize form
+                initializeForm();
+            }, 1000);
+        });
+        
+        // Mobile navigation toggle
+        document.getElementById('navToggle').addEventListener('click', function() {
+            document.getElementById('navMenu').classList.toggle('show');
+        });
+        
+        // Initialize form
+        function initializeForm() {
+            // Set min date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('eventStartDate').min = today;
+            document.getElementById('eventEndDate').min = today;
+            
+            // Set default end date to start date
+            document.getElementById('eventStartDate').addEventListener('change', function() {
+                document.getElementById('eventEndDate').min = this.value;
+                document.getElementById('eventEndDate').value = this.value;
+            });
+            
+            // Tags functionality
+            const tagInput = document.getElementById('tagInput');
+            const tagsContainer = document.getElementById('tagsContainer');
+            
+            tagInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const tag = this.value.trim();
+                    if (tag) {
+                        addTag(tag);
+                        this.value = '';
+                    }
+                }
+            });
+            
+            // Load sample tags
+            const sampleTags = ['workshop', 'networking', 'students', 'hyderabad'];
+            sampleTags.forEach(tag => addTag(tag));
+            
+            // Form submission
+            document.getElementById('multiStepEventForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                if (!validateForm()) {
+                    Helpers.showNotification('Please fill all required fields correctly', 'error');
+                    return;
+                }
+                
+                // Collect form data
+                const eventData = {
+                    title: document.getElementById('eventTitle').value,
+                    category: document.getElementById('eventCategory').value,
+                    description: document.getElementById('eventDescription').value,
+                    college: document.getElementById('eventCollege').value,
+                    type: document.getElementById('eventType').value,
+                    startDate: document.getElementById('eventStartDate').value,
+                    startTime: document.getElementById('eventStartTime').value,
+                    endDate: document.getElementById('eventEndDate').value || document.getElementById('eventStartDate').value,
+                    endTime: document.getElementById('eventEndTime').value || '23:59',
+                    maxParticipants: document.getElementById('eventMaxParticipants').value || null,
+                    fee: document.getElementById('eventFee').value || 0,
+                    contactEmail: document.getElementById('eventContactEmail').value,
+                    contactPhone: document.getElementById('eventContactPhone').value || '',
+                    website: document.getElementById('eventWebsite').value || '',
+                    venue: document.getElementById('eventVenue').value,
+                    address: document.getElementById('eventAddress').value || '',
+                    city: document.getElementById('eventCity').value,
+                    state: document.getElementById('eventState').value,
+                    pinCode: document.getElementById('eventPinCode').value || '',
+                    meetingLink: document.getElementById('eventMeetingLink').value || '',
+                    status: 'upcoming'
+                };
+                
+                // Get tags
+                const tags = [];
+                tagsContainer.querySelectorAll('.tag').forEach(tag => {
+                    tags.push(tag.textContent.replace('×', '').trim());
+                });
+                eventData.tags = tags;
+                
+                // Get requirements
+                const requirements = [];
+                document.querySelectorAll('#requirementsList input').forEach(input => {
+                    if (input.value.trim()) {
+                        requirements.push(input.value.trim());
+                    }
+                });
+                eventData.requirements = requirements;
+                
+                // Show loading
+                const submitBtn = document.querySelector('#multiStepEventForm button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Event...';
+                submitBtn.disabled = true;
+                
+                try {
+                    // In real app, this would save to Firebase
+                    // For demo, simulate API call
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    
+                    Helpers.showNotification('Event created successfully!', 'success');
+                    
+                    // Redirect to event page or dashboard
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html?tab=my-events';
+                    }, 2000);
+                    
+                } catch (error) {
+                    console.error('Error creating event:', error);
+                    Helpers.showNotification('Error creating event: ' + error.message, 'error');
+                    
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            });
+        }
+        
+        // Form validation
+        function validateForm() {
+            // Check required fields in all steps
+            const requiredFields = [
+                'eventTitle', 'eventCategory', 'eventDescription', 'eventCollege', 'eventType',
+                'eventStartDate', 'eventStartTime', 'eventContactEmail', 'eventVenue'
+            ];
+            
+            for (const fieldId of requiredFields) {
+                const field = document.getElementById(fieldId);
+                if (!field || !field.value.trim()) {
+                    // Scroll to first error
+                    field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    field.focus();
+                    return false;
+                }
+            }
+            
+            // Validate email
+            const email = document.getElementById('eventContactEmail').value;
+            if (!Validators.validateEmail(email)) {
+                Helpers.showNotification('Please enter a valid email address', 'error');
+                return false;
+            }
+            
+            // Validate phone if provided
+            const phone = document.getElementById('eventContactPhone').value;
+            if (phone && !Validators.validatePhone(phone)) {
+                Helpers.showNotification('Please enter a valid 10-digit phone number', 'error');
+                return false;
+            }
+            
+            // Check terms agreement
+            if (!document.getElementById('eventTerms').checked) {
+                Helpers.showNotification('Please agree to the terms and conditions', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // Step navigation
+        let currentStep = 1;
+        
+        function nextStep(step) {
+            // Validate current step before proceeding
+            if (step === 2 && !validateStep1()) return;
+            if (step === 3 && !validateStep2()) return;
+            if (step === 4) updateReview();
+            
+            // Hide current step
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            document.querySelector(`.step[data-step="${currentStep}"]`).classList.remove('active');
+            
+            // Show next step
+            document.getElementById(`step${step}`).classList.add('active');
+            document.querySelector(`.step[data-step="${step}"]`).classList.add('active');
+            
+            // Update current step
+            currentStep = step;
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function prevStep(step) {
+            // Hide current step
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            document.querySelector(`.step[data-step="${currentStep}"]`).classList.remove('active');
+            
+            // Show previous step
+            document.getElementById(`step${step}`).classList.add('active');
+            document.querySelector(`.step[data-step="${step}"]`).classList.add('active');
+            
+            // Update current step
+            currentStep = step;
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Step validation
+        function validateStep1() {
+            const required = ['eventTitle', 'eventCategory', 'eventDescription', 'eventCollege', 'eventType'];
+            for (const fieldId of required) {
+                const field = document.getElementById(fieldId);
+                if (!field || !field.value.trim()) {
+                    Helpers.showNotification(`Please fill in: ${field.previousElementSibling.textContent}`, 'error');
+                    field.focus();
+                    return false;
+                }
+            }
+            return true;
+        }
+        
+        function validateStep2() {
+            const required = ['eventStartDate', 'eventStartTime', 'eventContactEmail'];
+            for (const fieldId of required) {
+                const field = document.getElementById(fieldId);
+                if (!field || !field.value.trim()) {
+                    Helpers.showNotification(`Please fill in: ${field.previousElementSibling.textContent}`, 'error');
+                    field.focus();
+                    return false;
+                }
+            }
+            
+            // Validate email
+            const email = document.getElementById('eventContactEmail').value;
+            if (!Validators.validateEmail(email)) {
+                Helpers.showNotification('Please enter a valid email address', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // Update review section
+        function updateReview() {
+            // Format date and time
+            const startDate = new Date(document.getElementById('eventStartDate').value);
+            const formattedDate = startDate.toLocaleDateString('en-IN', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+            
+            const dateTime = `${formattedDate}, ${document.getElementById('eventStartTime').value}`;
+            
+            // Update review fields
+            document.getElementById('reviewTitle').textContent = document.getElementById('eventTitle').value;
+            document.getElementById('reviewCategory').textContent = document.getElementById('eventCategory').selectedOptions[0].text;
+            document.getElementById('reviewCollege').textContent = document.getElementById('eventCollege').value;
+            document.getElementById('reviewType').textContent = document.getElementById('eventType').selectedOptions[0].text;
+            document.getElementById('reviewDateTime').textContent = dateTime;
+            document.getElementById('reviewVenue').textContent = document.getElementById('eventVenue').value;
+            document.getElementById('reviewMaxParticipants').textContent = 
+                document.getElementById('eventMaxParticipants').value || 'Unlimited';
+            document.getElementById('reviewFee').textContent = 
+                document.getElementById('eventFee').value ? `₹${document.getElementById('eventFee').value}` : 'Free';
+            document.getElementById('reviewContactEmail').textContent = document.getElementById('eventContactEmail').value;
+            document.getElementById('reviewDescription').textContent = 
+                document.getElementById('eventDescription').value.substring(0, 200) + 
+                (document.getElementById('eventDescription').value.length > 200 ? '...' : '');
+        }
+        
+        // Tags functionality
+        function addTag(tagText) {
+            const tagsContainer = document.getElementById('tagsContainer');
+            const tag = document.createElement('span');
+            tag.className = 'tag';
+            tag.innerHTML = `
+                ${tagText}
+                <button type="button" class="tag-remove" onclick="removeTag(this)">×</button>
+            `;
+            
+            // Insert before the input
+            const input = document.getElementById('tagInput');
+            tagsContainer.insertBefore(tag, input);
+        }
+        
+        function removeTag(button) {
+            button.parentElement.remove();
+        }
+        
+        // Requirements functionality
+        function addRequirement() {
+            const container = document.getElementById('requirementsList');
+            const item = document.createElement('div');
+            item.className = 'requirement-item';
+            item.innerHTML = `
+                <input type="text" class="form-control" placeholder="e.g., Bring laptop">
+                <button type="button" class="btn btn-sm btn-outline" onclick="removeRequirement(this)">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            container.appendChild(item);
+            
+            // Focus on new input
+            item.querySelector('input').focus();
+        }
+        
+        function removeRequirement(button) {
+            button.closest('.requirement-item').remove();
+        }
+        
+        // Image upload
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImage').src = e.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function removeImage() {
+            document.getElementById('imageUpload').value = '';
+            document.getElementById('previewImage').src = '';
+            document.getElementById('imagePreview').style.display = 'none';
+        }
+        
+        // Location search
+        function searchLocation() {
+            const address = document.getElementById('eventAddress').value;
+            if (!address.trim()) {
+                Helpers.showNotification('Please enter an address to search', 'warning');
+                return;
+            }
+            
+            // In real app, this would use Google Maps API
+            Helpers.showNotification('Location search coming soon!', 'info');
+        }
+        
+        // Save as draft
+        function saveAsDraft() {
+            // Collect form data
+            const formData = {
+                title: document.getElementById('eventTitle').value || 'Untitled Event',
+                lastSaved: new Date().toLocaleString(),
+                step: currentStep
+            };
+            
+            // In real app, save to localStorage or database
+            localStorage.setItem('eventDraft', JSON.stringify(formData));
+            
+            Helpers.showNotification('Event saved as draft', 'success');
+        }
+        
+        // Check for draft on page load
+        window.addEventListener('load', function() {
+            const draft = localStorage.getItem('eventDraft');
+            if (draft) {
+                const confirmLoad = confirm('You have a saved draft. Would you like to continue editing?');
+                if (confirmLoad) {
+                    // Load draft data
+                    const draftData = JSON.parse(draft);
+                    document.getElementById('eventTitle').value = draftData.title || '';
+                    // In real app, load all form fields
+                    
+                    // Go to saved step
+                    if (draftData.step && draftData.step > 1) {
+                        nextStep(draftData.step);
+                    }
+                    
+                    localStorage.removeItem('eventDraft');
+                }
+            }
+        });
+        
+        // Load Google Maps API
+        if (!window.google || !window.google.maps) {
+            const script = document.createElement('script');
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${window.googleMapsConfig?.apiKey || 'YOUR_API_KEY'}&libraries=places`;
+            script.async = true;
+            script.defer = true;
+            document.head.appendChild(script);
+        }
+    </script>
+</body>
+</html>
